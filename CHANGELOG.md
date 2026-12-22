@@ -6,6 +6,12 @@ All notable changes to localm are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Built with Go 1.26.12 (was 1.26.5). govulncheck, now in CI, found 19
+  standard-library vulnerabilities reachable from LocalM (in `net/http`,
+  `crypto/tls`, `crypto/x509`, `net/url` and others), all fixed by 1.26.12.
+
 ### Fixed
 
 - `deploy/server`: LocalM now trusts Caddy's `X-Forwarded-For`

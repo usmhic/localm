@@ -184,28 +184,51 @@ The Go version is pinned in [mise.toml](mise.toml) and the container builder.
 Go 1.25 or newer is supported.
 
 ```bash
-mise install
+mise install           # the pinned Go toolchain
 go mod download
-gofmt -w *.go
-go test -race ./...
-go vet ./...
-go build ./...
-docker compose --no-interpolate config --quiet
-docker compose -f docker-compose.yml -f docker-compose.linux.yml config --no-interpolate --quiet
-docker build -t localm:test .
+make check             # gofmt check, go vet, race-enabled tests, build
+make compose-check     # Compose files, scripts and examples
+make docker            # the production image, as localm:local
+make run               # the binary, with the settings in .env
 ```
+
+`make help` lists every target; each one is a plain Go or Docker command you can
+also run by hand.
 
 One CI workflow runs formatting, dependency verification, race-enabled tests,
 static analysis, secret scanning, Compose validation, and a container smoke
-test. Successful pushes to `dev` and `main` publish multi-architecture images to
-GHCR.
+test. After the checks pass, pushes to `main` publish `latest`, pushes to `dev`
+publish `dev`, and `vX.Y.Z` tags publish `X.Y.Z` and `X.Y`, all multi-architecture
+images at `ghcr.io/usmhic/localm` with a `sha-<commit>` tag beside them (see
+[Container images](docs/deployment.md#container-images)).
+
+## Project structure
+
+LocalM is one Go package, kept flat on purpose:
+
+```text
+main.go               HTTP server, auth, limits, queueing, routing, failover, startup
+config.go             environment variables and the named-connections YAML
+capabilities.go       capability names, discovery cache, connection pauses
+provider.go           provider presets and upstream URL handling
+docs.go               embedded OpenAPI document and Swagger UI
+*_test.go             tests, next to the code they cover
+Dockerfile            multi-stage build of the static, non-root image
+docker-compose.yml    LocalM in front of the host's Ollama, plus an optional tunnel
+docker-compose.linux.yml  host networking for Linux, added by scripts/serve.sh
+scripts/serve.sh      one command to serve a laptop's models
+localm.example.yaml   example named-connections file
+.env.example          every setting, grouped, with defaults in comments
+examples/             small clients (curl, Python) that call a running gateway
+docs/                 configuration, deployment, providers, laptop and agent guides
+```
 
 ## Contributing
 
 Contributions are welcome when they keep LocalM small and gateway-focused.
 
 1. Search existing issues and discuss large or boundary-changing work first.
-2. Create a focused branch and avoid mixing unrelated cleanup into the change.
+2. Branch from `dev` and keep the change focused; avoid mixing in unrelated cleanup.
 3. Add tests for new behavior, especially validation, upstream errors,
    cancellation, and streaming.
 4. Update OpenAPI, examples, and operator documentation with public API or
@@ -231,6 +254,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow,
 - [Deployment](docs/deployment.md)
 - [Serve from a laptop](docs/laptop.md)
 - [Agent and tool-calling guide](docs/agents.md)
+- [Examples](examples/README.md) - curl and Python clients
 - [Engineering standards](STANDARDS.md)
 - [Package naming](PACKAGE_NAMING.md) - public module, executable, and image identifiers
 - [Coding-agent guide](AGENTS.md)

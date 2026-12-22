@@ -11,6 +11,7 @@ Names below are public identifiers and should be treated as compatibility surfac
 | Go module | `github.com/usmhic/localm` | Canonical module and import path |
 | Go executable package | `main` | Intentional single-binary package |
 | Container image | `ghcr.io/usmhic/localm` | Owner/repository image path |
+| Image tags | `latest`, `dev`, `X.Y.Z`, `X.Y`, `sha-<commit>` | `main`, `dev`, release tags, every build |
 
 ## Rules for new code
 

@@ -33,7 +33,15 @@ updates:
       prefix: "chore(docker)"
 
   - package-ecosystem: docker-compose
-    directories: [/, /deploy/server]
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(docker)"
+
+  - package-ecosystem: docker-compose
+    directory: /deploy/server
     target-branch: dev
     schedule:
       interval: monthly

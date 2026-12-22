@@ -8,6 +8,11 @@ All notable changes to localm are documented here. The format follows
 
 ### Changed
 
+- `gateway.sh init` writes limits for an agent as the main client: 120
+  requests a minute per key and per address (from 60), and a queue of 16 for up
+  to 2 minutes (from 8 for 1 minute), since an agent sends planning, ranking and
+  embedding calls together. The guide explains local embedding models.
+
 - Container images follow the scheme shared by every usmhic repository:
   `vX.Y.Z` tags publish `X.Y.Z`, `X.Y` and `latest` (amd64 and arm64), merges
   to `main` publish `main`, and every published image gets `sha-<commit>`.

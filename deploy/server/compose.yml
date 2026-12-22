@@ -77,7 +77,7 @@ services:
     networks: [edge]
 
   prometheus:
-    image: prom/prometheus:v3.14.0
+    image: prom/prometheus:v3.17.0
     profiles: [observability]
     restart: unless-stopped
     command:

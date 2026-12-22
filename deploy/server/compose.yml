@@ -14,7 +14,7 @@ name: localm-server
 
 services:
   ollama:
-    image: ollama/ollama:0.40.0
+    image: ollama/ollama:0.40.24
     restart: unless-stopped
     environment:
       OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-4}

@@ -112,6 +112,14 @@ $G status ; $G logs localm ; $G down
 only as a digest in `API_KEY_HASHES` ([hashed keys](configuration.md#hashed-keys)).
 Run `up` again after pulling changes to redeploy.
 
+The limits `init` writes suit an agent as the main client: 120 requests a minute
+per key and per address, 2 at once with up to 16 waiting for 2 minutes. An agent
+fans out: a web-grounded answer can take a query-planning call, a ranking call
+and an embedding request at the same moment, so a queue avoids needless 429s.
+For embeddings that stay local, pull a 384- or 768-dimension embedding model
+(`ollama pull all-minilm`) and add it to `ALLOWED_MODELS`; embeddings share the
+`MAX_CONCURRENT_LLM` slots with chat. Edit `.env` and run `up` to change any of it.
+
 What the stack does:
 
 - Caddy is the only published service. It gets the certificate, forwards only

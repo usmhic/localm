@@ -228,6 +228,7 @@ docker-compose.linux.yml  host networking for Linux, added by scripts/serve.sh
 scripts/serve.sh      one command to serve a laptop's models
 scripts/e2e.sh        end-to-end check against two pretend models
 deploy/server/        a GPU server: Ollama, LocalM, Caddy (HTTPS), optional Prometheus + Grafana
+deploy/gateway/       an internet gateway: LocalM + Caddy in front of Ollama on another LAN machine
 localm.example.yaml   example named-connections file
 .env.example          every setting, grouped, with defaults in comments
 examples/             clients (curl, Python) and fake-llm, a pretend model for tests and learning

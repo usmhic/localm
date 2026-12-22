@@ -9,7 +9,8 @@ tools, and web research belong to the clients.
 
 ## Map
 
-- `main.go`: HTTP surface, auth, limits, queueing, routing, failover, and startup.
+- `main.go`: HTTP surface, limits, queueing, routing, failover, and startup.
+- `auth.go`: client keys (plain and hashed), the failed-auth lockout, trusted proxies, `keygen`.
 - `config.go`: environment and named-connections configuration.
 - `capabilities.go`: capability vocabulary, discovery cache, and connection pauses.
 - `provider.go`: provider presets and upstream URL normalization.
@@ -26,6 +27,8 @@ tools, and web research belong to the clients.
   machine's native Ollama through LocalM, with an optional Cloudflare tunnel.
 - `deploy/server`: a GPU server (Ollama, LocalM, Caddy) with an optional
   Prometheus and Grafana profile; `deploy/observability` holds their config.
+- `deploy/gateway`: an internet gateway (LocalM, Caddy) in front of Ollama on another
+  LAN machine; `gateway.sh` deploys it over SSH and manages keys, `harden.sh` the host.
 
 Read `ARCHITECTURE.md` and `docs/architecture.md` before expanding the API
 surface or adding a service. `docs/development.md` has step-by-step recipes.

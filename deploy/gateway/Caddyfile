@@ -1,0 +1,52 @@
+# HTTPS in front of LocalM for LOCALM_DOMAIN. Only the gateway API is forwarded: Ollama's own
+# routes, docs and anything else get a 404 here.
+{
+	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 2m
+		}
+		protocols h1 h2 h3
+	}
+}
+
+{$LOCALM_DOMAIN} {
+	encode zstd gzip
+
+	request_body {
+		max_size 8MB
+	}
+
+	# Only the methods and routes the gateway API uses; everything else is refused.
+	@badmethod not method GET POST OPTIONS
+	handle @badmethod {
+		respond 405
+	}
+
+	@allowed path /v1/* /healthz /readyz
+	handle @allowed {
+		reverse_proxy localm:8080 {
+			flush_interval -1
+		}
+	}
+	handle {
+		respond 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		-Server
+		-Via
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

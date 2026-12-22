@@ -74,6 +74,8 @@ jobs:
           bash -n examples/curl/chat.sh
           python3 -m py_compile examples/python/chat.py examples/fake-llm/fake_llm.py
           docker compose --env-file .env -f deploy/server/compose.yml -f deploy/server/compose.gpu.yml --profile observability config --quiet
+          docker compose --env-file .env -f deploy/gateway/compose.yml config --quiet
+          bash -n deploy/gateway/harden.sh && bash -n deploy/gateway/gateway.sh
           python3 -c 'import json,sys; json.load(open(sys.argv[1]))' deploy/observability/grafana/dashboards/localm-overview.json
 
       - name: Set up Docker Buildx

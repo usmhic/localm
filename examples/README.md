@@ -15,5 +15,10 @@ Start LocalM first (`scripts/serve.sh up`, or `docker compose up`), then:
 | [curl](curl/chat.sh) | `LOCALM_API_KEY=... examples/curl/chat.sh "Say hello"` | Listing models and one chat completion |
 | [Python](python/chat.py) | `LOCALM_API_KEY=... python3 examples/python/chat.py "Say hello"` | A streamed chat completion with the standard library only |
 
+No model to hand? [fake-llm](fake-llm/fake_llm.py) is a pretend
+OpenAI-compatible server whose model, `parrot`, repeats what you say; it can
+also be slow (`FAKE_LLM_DELAY`) or down (`FAKE_LLM_STATUS=503`). The
+[tutorial](../docs/tutorial.md) uses it, and so does `scripts/e2e.sh`.
+
 `scripts/serve.sh env` prints the URL, key and models to use. For tool calling with the
 official OpenAI SDK, see [docs/agents.md](../docs/agents.md).

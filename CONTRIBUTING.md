@@ -47,9 +47,17 @@ Or use the current checkout in Compose:
 docker compose up --build
 ```
 
+## Branches
+
+`main` holds released code and `dev` is the integration branch (the default).
+Branch from `dev` as `feat/<slug>`, `fix/<slug>`, `docs/<slug>` or `chore/<slug>`,
+and open the pull request into `dev`. Maintainers bring `dev` into `main` for a
+release and tag it `vX.Y.Z`.
+
 ## Required checks
 
-Run the checks that CI runs before requesting review:
+`make check` runs the Go checks below and `make compose-check` the Compose,
+script and example checks. By hand, the checks CI runs are:
 
 ```bash
 gofmt -w *.go
@@ -130,6 +138,7 @@ A reviewable pull request includes:
 - no new dependency unless its value outweighs maintenance and supply-chain
   cost.
 
-Use short imperative commit subjects, such as `Add capability-aware routing`.
+Use short imperative commit subjects, preferably in Conventional Commit style,
+such as `feat: add capability-aware routing` or `docs: explain failover`.
 All contributions are accepted under the project's MIT License and must follow
 the [Code of Conduct](CODE_OF_CONDUCT.md).

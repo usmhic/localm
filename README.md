@@ -8,7 +8,7 @@ any OpenAI-compatible client, anywhere, can use those models through one key.
 [![CI](https://github.com/usmhic/localm/actions/workflows/ci.yml/badge.svg)](https://github.com/usmhic/localm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-![LocalM connects compatible LLM providers to one guarded client API](overview.png)
+![LocalM connects compatible LLM providers to one guarded client API](docs/images/overview.png)
 
 LocalM sits between clients and inference servers. It owns authentication,
 allowlists, limits, capability checks, and routing; the provider still owns

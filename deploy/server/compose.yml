@@ -89,7 +89,7 @@ services:
     networks: [metrics]
 
   grafana:
-    image: grafana/grafana:12.4.2
+    image: grafana/grafana:13.4.0
     profiles: [observability]
     restart: unless-stopped
     depends_on: [prometheus]

@@ -1,0 +1,123 @@
+# LocalM on one GPU server: the reference "tier 1" deployment (ARCHITECTURE.md).
+#
+#   ollama      the models; only LocalM can reach it (no published port)
+#   localm      keys, limits, routing, failover; metrics on an internal port
+#   caddy       HTTPS on 80/443 with automatic certificates for LOCALM_DOMAIN
+#   prometheus  optional (profile "observability"): scrapes LocalM's metrics
+#   grafana     optional (profile "observability"): a ready dashboard on 127.0.0.1:3000
+#
+# Run from the repository root, with settings in the root .env (see .env.example):
+#   docker compose --env-file .env -f deploy/server/compose.yml up -d
+#   add -f deploy/server/compose.gpu.yml for NVIDIA GPUs, --profile observability for metrics
+# Guide: docs/deployment.md#a-gpu-server
+name: localm-server
+
+services:
+  ollama:
+    image: ollama/ollama:0.40.0
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-4}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [models]
+
+  localm:
+    image: ghcr.io/usmhic/localm:${LOCALM_IMAGE_TAG:-latest}
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    pull_policy: missing
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: http://ollama:11434
+      LISTEN_ADDR: ":8080"
+      METRICS_ADDR: ":9464"
+      # Match OLLAMA_NUM_PARALLEL so LocalM never sends more than the model serves at once.
+      MAX_CONCURRENT_LLM: ${MAX_CONCURRENT_LLM:-4}
+    depends_on:
+      ollama:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "65532:65532"
+    pids_limit: 128
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+    networks: [models, edge, metrics]
+
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on: [localm]
+    environment:
+      LOCALM_DOMAIN: ${LOCALM_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+
+  prometheus:
+    image: prom/prometheus:v3.14.0
+    profiles: [observability]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks: [metrics]
+
+  grafana:
+    image: grafana/grafana:12.4.2
+    profiles: [observability]
+    restart: unless-stopped
+    depends_on: [prometheus]
+    environment:
+      # Empty: Grafana's default "admin", which it asks you to change at first sign-in.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      # This machine only: reach it over an SSH tunnel (ssh -L 3000:127.0.0.1:3000 server).
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    # "metrics" is internal (no way out); "dashboards" lets the published port work.
+    networks: [metrics, dashboards]
+
+networks:
+  models: {}
+  edge: {}
+  metrics:
+    internal: true
+  dashboards: {}
+
+volumes:
+  ollama-models: {}
+  caddy-data: {}
+  caddy-config: {}
+  prometheus-data: {}
+  grafana-data: {}

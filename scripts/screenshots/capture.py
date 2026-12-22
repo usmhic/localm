@@ -67,7 +67,7 @@ def main() -> None:
         page.screenshot(path=str(out / "swagger-ui.png"))
         page.close()
 
-        page = browser.new_page(viewport={"width": 1600, "height": 1000}, device_scale_factor=1.25)
+        page = browser.new_page(viewport={"width": 1600, "height": 1130}, device_scale_factor=1.25)
         page.goto(args.grafana, wait_until="networkidle")
         page.wait_for_selector("[data-viz-panel-key], .react-grid-item", timeout=30000)
         page.wait_for_timeout(8000)  # let every panel query and draw

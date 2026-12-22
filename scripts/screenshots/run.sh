@@ -53,21 +53,23 @@ chat() { # key, body; runs in the background
     https://localhost/v1/chat/completions -d "$2" &
   TRAFFIC+=($!)
 }
-end=$((SECONDS + 180))
-while [ $SECONDS -lt $end ]; do
-  for _ in 1 2 3 4; do
-    chat "$KEY" '{"model":"parrot","messages":[{"role":"user","content":"hello"}]}'
-  done
+# A few requests without a key (401), well under the failed-auth lockout.
+for _ in 1 2 3; do curl -ks -o /dev/null https://localhost/v1/models; done
+start=$SECONDS
+while [ $((SECONDS - start)) -lt 180 ]; do
+  chat "$KEY" '{"model":"parrot","messages":[{"role":"user","content":"hello"}]}'
   chat "$KEY" '{"model":"parrot","stream":true,"messages":[{"role":"user","content":"stream me a few words"}]}'
-  chat "$KEY" '{"model":"not-allowed","messages":[{"role":"user","content":"hi"}]}'   # 400
-  curl -ks -o /dev/null https://localhost/v1/models &                                 # 401: no key
-  TRAFFIC+=($!)
-  if [ $((SECONDS % 30)) -lt 3 ]; then                                                   # a burst over the limit: 429
-    for _ in $(seq 1 15); do chat "$BURST_KEY" '{"model":"parrot","messages":[{"role":"user","content":"burst"}]}'; done
+  if [ $(((SECONDS - start) % 10)) -eq 0 ]; then
+    chat "$KEY" '{"model":"not-allowed","messages":[{"role":"user","content":"hi"}]}' # 400
+  fi
+  if [ $(((SECONDS - start) % 60)) -lt 2 ]; then                     # once a minute, a burst
+    for _ in $(seq 1 130); do                                          # over the key's limit: 429
+      chat "$BURST_KEY" '{"model":"parrot","messages":[{"role":"user","content":"burst"}]}'
+    done
   fi
   wait "${TRAFFIC[@]}" || true
   TRAFFIC=()
-  sleep 1
+  sleep 1.5
 done
 sleep 10 # one more scrape
 

@@ -32,6 +32,10 @@ services:
       LOCALM_CONFIG: /etc/localm/connections.yaml
       FAILURE_PAUSE: 5s
       FAILURE_PAUSE_MAX: 10s
+      # All screenshot traffic comes from one address: keep the per-IP limit out of the way
+      # and let the per-key limit and a burst key produce a few 429s.
+      RATE_LIMIT_PER_IP_RPM: "100000"
+      RATE_LIMIT_PER_KEY_RPM: "100"
     volumes:
       - ../../scripts/screenshots/connections.yaml:/etc/localm/connections.yaml:ro
 

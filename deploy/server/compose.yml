@@ -1,4 +1,4 @@
-# LocalM on one GPU server: the reference "tier 1" deployment (ARCHITECTURE.md).
+# LocalM on one GPU server: the reference "stage 1" deployment (docs/scaling.md).
 #
 #   ollama      the models; only LocalM can reach it (no published port)
 #   localm      keys, limits, routing, failover; metrics on an internal port
@@ -42,6 +42,9 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434
       LISTEN_ADDR: ":8080"
       METRICS_ADDR: ":9464"
+      # Caddy is LocalM's only peer on "edge"; believe its X-Forwarded-For so per-IP limits
+      # and the failed-auth lockout see each real client, not Caddy.
+      TRUSTED_PROXIES: 172.30.21.0/24
       # Match OLLAMA_NUM_PARALLEL so LocalM never sends more than the model serves at once.
       MAX_CONCURRENT_LLM: ${MAX_CONCURRENT_LLM:-4}
     depends_on:
@@ -110,7 +113,11 @@ services:
 
 networks:
   models: {}
-  edge: {}
+  # A fixed subnet, so TRUSTED_PROXIES above can name it.
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.21.0/24
   metrics:
     internal: true
   dashboards: {}

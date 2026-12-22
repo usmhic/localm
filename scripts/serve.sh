@@ -53,7 +53,7 @@ tunnel_url() {
 
 cmd_env() {
   local base
-  if compose --profile tunnel ps --status running tunnel 2>/dev/null | grep -q tunnel; then base="$(tunnel_url)"; else base="$(local_url)"; fi
+  if grep -q tunnel <<<"$(compose --profile tunnel ps --status running tunnel 2>/dev/null || true)"; then base="$(tunnel_url)"; else base="$(local_url)"; fi
   cat <<EOF
 
 Point your OpenAI-compatible client at:
@@ -109,12 +109,15 @@ cmd_check() {
   local base; base="$(local_url)"
   local model; model="$(get ALLOWED_MODELS | cut -d, -f1)"
   [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/v1/models")" = "401" ] && ok "Refuses requests without the key" || fail "LocalM answered without a key."
-  curl -fsS -H "Authorization: Bearer $(key)" -H 'content-type: application/json' "$base/v1/chat/completions" \
-    -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with one word: ready\"}],\"max_tokens\":200}" \
-    | grep -q '"content"' && ok "$model answers" || fail "$model didn't answer."
-  curl -fsS -H "Authorization: Bearer $(key)" -H 'content-type: application/json' "$base/v1/chat/completions" \
-    -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"user\",\"content\":\"What is the temperature in Rabat?\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_temperature\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}}}]}" \
-    | grep -q 'tool_calls' && ok "$model calls tools" || warn "$model answered without calling the tool: agents need a model with tool support."
+  local answer
+  # Read the whole answer before matching: with pipefail, grep -q closing the pipe early
+  # could make a good answer look like a failure.
+  answer="$(curl -fsS -H "Authorization: Bearer $(key)" -H 'content-type: application/json' "$base/v1/chat/completions" \
+    -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with one word: ready\"}],\"max_tokens\":200}" || true)"
+  if grep -q '"content"' <<<"$answer"; then ok "$model answers"; else fail "$model didn't answer."; fi
+  answer="$(curl -fsS -H "Authorization: Bearer $(key)" -H 'content-type: application/json' "$base/v1/chat/completions" \
+    -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"user\",\"content\":\"What is the temperature in Rabat?\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_temperature\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}}}]}" || true)"
+  if grep -q 'tool_calls' <<<"$answer"; then ok "$model calls tools"; else warn "$model answered without calling the tool: agents need a model with tool support."; fi
   ok "All set."
 }
 

@@ -1,5 +1,5 @@
 # LocalM as an internet gateway in front of Ollama on another machine of the same LAN
-# (ARCHITECTURE.md, tier 1 with the models elsewhere).
+# (docs/scaling.md, stage 1b).
 #
 #   caddy   the only published service: HTTPS on 443 (and 80) with automatic certificates
 #   localm  keys, allowlist, limits; never published; reaches the model machine only

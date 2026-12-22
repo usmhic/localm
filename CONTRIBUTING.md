@@ -8,12 +8,11 @@ Repository-wide conventions live in [STANDARDS.md](STANDARDS.md). Coding agents
 must also follow [AGENTS.md](AGENTS.md) (Claude Code loads it through
 [CLAUDE.md](CLAUDE.md)).
 
-New to the code? The [tutorial](docs/tutorial.md) runs LocalM in front of a
-pretend model in 30 minutes, and the [development guide](docs/development.md)
+New to the code? The [tutorial](docs/tutorial/README.md) runs LocalM in front of a
+pretend model in about an hour, and the [development guide](docs/development.md)
 has step-by-step recipes for adding a setting, a provider preset, a metric or
-an API field. Contributions written with AI assistants are welcome on the same
-terms as any other: you understand the change, it has tests, and you ran the
-checks.
+an API field.
+[Using AI tools](#using-ai-tools) covers changes written with AI assistants.
 
 ## Before starting
 
@@ -57,10 +56,10 @@ docker compose up --build
 
 ## Branches
 
-`main` holds released code and `dev` is the integration branch (the default).
-Branch from `dev` as `feat/<slug>`, `fix/<slug>`, `docs/<slug>` or `chore/<slug>`,
-and open the pull request into `dev`. Maintainers bring `dev` into `main` for a
-release and tag it `vX.Y.Z`.
+`main` is the only long-lived branch: the default, always green. Branch from
+`main` as `feat/<slug>`, `fix/<slug>`, `docs/<slug>` or `chore/<slug>`, and open
+the pull request into `main`; merged branches are deleted. Maintainers release
+by tagging `main` as `vX.Y.Z`.
 
 ## Required checks
 
@@ -134,6 +133,17 @@ Use obvious placeholders such as `example.com`, documentation IP ranges, and
 values explicitly labeled as non-secret test data. A secret remains compromised
 after deletion from the latest commit because Git retains history: rotate it
 first, then follow the private process in [SECURITY.md](SECURITY.md).
+
+## Using AI tools
+
+AI coding assistants are welcome here, and [AGENTS.md](AGENTS.md) (loaded by
+Claude Code through [CLAUDE.md](CLAUDE.md)) tells them how this repository works.
+
+- You are responsible for what you submit: read it, understand it, and run the
+  checks yourself.
+- Say in the pull request if an AI tool wrote a substantial part of the change.
+- Never paste secrets, private prompts, customer data or `.env` contents into an
+  AI tool.
 
 ## Pull requests
 

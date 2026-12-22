@@ -6,8 +6,18 @@ All notable changes to localm are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `deploy/server`: LocalM now trusts Caddy's `X-Forwarded-For`
+  (`TRUSTED_PROXIES` on a fixed `edge` subnet). Before, every client shared
+  Caddy's address, so ten bad keys from anyone locked everyone out.
+- `scripts/serve.sh check` and `env` read a whole response before matching it,
+  so a good answer can no longer be reported as a failure under `pipefail`.
+
 ### Changed
 
+- `main` is now the only long-lived branch: CI runs on pushes to `main`,
+  Dependabot targets `main`, and pull requests go straight into `main`.
 - Container images follow the scheme shared by every usmhic repository:
   `vX.Y.Z` tags publish `X.Y.Z`, `X.Y` and `latest` (amd64 and arm64), merges
   to `main` publish `main`, and every published image gets `sha-<commit>`.
@@ -49,7 +59,7 @@ All notable changes to localm are documented here. The format follows
 - `ARCHITECTURE.md`: the parts, where each runs (laptop, GPU server, several
   model servers, replicas), how to scale, and which supporting services were
   added or left out and why.
-- A 30-minute hands-on tutorial (`docs/tutorial.md`) with a pretend model,
+- A 30-minute hands-on tutorial (`docs/tutorial/README.md`) with a pretend model,
   `examples/fake-llm`, so no GPU is needed.
 - `scripts/e2e.sh` (`make e2e`), run in CI: failover, limits, tools, streaming
   and metrics against two pretend models.

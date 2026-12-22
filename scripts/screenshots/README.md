@@ -4,7 +4,7 @@ The pictures in `docs/images/` come from a real LocalM, taken by CI so anyone ca
 refresh them the same way.
 
 `.github/workflows/screenshots.yml` runs on a push whose commit message contains
-`[screenshots]` (on any branch but `main` and `dev`), or by hand. It runs
+`[screenshots]` (on any branch but `main`), or by hand. It runs
 `run.sh`, which:
 
 1. builds LocalM and runs `scripts/e2e.sh`, keeping its output for a terminal picture;

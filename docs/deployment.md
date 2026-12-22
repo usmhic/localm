@@ -39,14 +39,14 @@ To serve the models on the machine with the GPU, run Ollama natively and
 
 ## A GPU server
 
-[`deploy/server/compose.yml`](../deploy/server/compose.yml) is tier 1 from
-[ARCHITECTURE.md](../ARCHITECTURE.md#tier-1-one-gpu-server): Ollama, LocalM and
+[`deploy/server/compose.yml`](../deploy/server/compose.yml) is stage 1 from
+[the scaling guide](scaling.md#stage-1-one-gpu-server): Ollama, LocalM and
 Caddy on one machine, with Prometheus and Grafana as an optional profile.
 
 | Service | Image | Reachable from | Purpose |
 | --- | --- | --- | --- |
 | `ollama` | `ollama/ollama` | `localm` only | Runs the models; models persist in the `ollama-models` volume |
-| `localm` | `ghcr.io/usmhic/localm` | `caddy`, `prometheus` | Keys, limits, routing; metrics on `:9464` inside the stack |
+| `localm` | `ghcr.io/usmhic/localm` | `caddy`, `prometheus` | Keys, limits, routing; metrics on `:9464` inside the stack; trusts Caddy's `X-Forwarded-For` (`TRUSTED_PROXIES`) so limits and the lockout see real clients |
 | `caddy` | `caddy` | the internet, ports 80 and 443 | HTTPS for `LOCALM_DOMAIN`, with automatic certificates |
 | `prometheus` | `prom/prometheus` | nothing outside the stack | Scrapes LocalM every 15 seconds, keeps 15 days |
 | `grafana` | `grafana/grafana` | `127.0.0.1:3000` on the server | The provisioned "LocalM overview" dashboard |
@@ -138,7 +138,7 @@ and `sudo LAN=… OLLAMA_IP=… SSH_USER=$USER bash deploy/gateway/harden.sh`.
 
 There is one image, `ghcr.io/usmhic/localm`, built from the root `Dockerfile`.
 `.github/workflows/docker.yml` publishes it after a merge to `main` or a
-release tag; pull requests and `dev` build and smoke-test it in CI and publish
+release tag; pull requests build and smoke-test it in CI and publish
 nothing. Release images are multi-architecture (`linux/amd64`, `linux/arm64`).
 
 | Tag | Published from | Use it for |

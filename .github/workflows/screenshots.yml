@@ -1,11 +1,11 @@
 name: Screenshots
 
 # Refreshes the pictures in docs/images from a real LocalM (scripts/screenshots/README.md).
-# Runs on a push whose commit message contains [screenshots], on any branch but main and
-# dev, or by hand, and commits changed pictures back to that branch.
+# Runs on a push whose commit message contains [screenshots], on any branch but main, or
+# by hand, and commits changed pictures back to that branch.
 on:
   push:
-    branches-ignore: [main, dev]
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:

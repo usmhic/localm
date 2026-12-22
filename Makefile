@@ -37,5 +37,8 @@ compose-check: ## Validate the Compose files, scripts and examples
 	bash -n examples/curl/chat.sh
 	python3 -m py_compile examples/python/chat.py examples/fake-llm/fake_llm.py
 	docker compose --env-file .env.example -f deploy/server/compose.yml -f deploy/server/compose.gpu.yml --profile observability config --quiet
+	docker compose --env-file .env.example -f deploy/gateway/compose.yml config --quiet
+	bash -n deploy/gateway/harden.sh
+	bash -n deploy/gateway/gateway.sh
 
 check: lint test build ## Format, vet, test and build

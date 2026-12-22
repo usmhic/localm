@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"regexp"
@@ -55,6 +56,15 @@ type Config struct {
 	Failover        bool
 	FailurePause    time.Duration
 	FailurePauseMax time.Duration
+	// KeyHashes are named client keys stored only as SHA-256 digests (API_KEY_HASHES).
+	KeyHashes []clientKey
+	// TrustedProxies are the peers whose X-Forwarded-For is believed when finding a client's
+	// address for limits. Empty: the peer address is the client.
+	TrustedProxies []netip.Prefix
+	// An address with AuthFailureLimit failed authentications within AuthFailureWindow gets 429
+	// until the window ends. A limit of zero turns the lockout off.
+	AuthFailureLimit  int
+	AuthFailureWindow time.Duration
 }
 
 type ConnectionConfig struct {
@@ -108,9 +118,20 @@ func loadConfig() (Config, error) {
 		FailurePauseMax:    getEnvDuration("FAILURE_PAUSE_MAX", 5*time.Minute),
 	}
 	cfg.APIKeys = parseCSV(getEnv("API_KEYS", ""))
-	if len(cfg.APIKeys) == 0 {
-		return Config{}, errors.New("API_KEYS must include at least one key")
+	keyHashes, err := parseKeyHashes(getEnv("API_KEY_HASHES", ""))
+	if err != nil {
+		return Config{}, err
 	}
+	cfg.KeyHashes = keyHashes
+	if len(cfg.APIKeys) == 0 && len(cfg.KeyHashes) == 0 {
+		return Config{}, errors.New("API_KEYS or API_KEY_HASHES must include at least one key")
+	}
+	cfg.TrustedProxies, err = parseTrustedProxies(getEnv("TRUSTED_PROXIES", ""))
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.AuthFailureLimit = getEnvInt("AUTH_FAILURE_LIMIT", 10)
+	cfg.AuthFailureWindow = getEnvDuration("AUTH_FAILURE_WINDOW", 15*time.Minute)
 	cfg.AllowedModels = stringSet(parseCSV(getEnv("ALLOWED_MODELS", "qwen3:8b")))
 	if len(cfg.AllowedModels) == 0 {
 		return Config{}, errors.New("ALLOWED_MODELS must include at least one model")
@@ -159,6 +180,9 @@ func validateCommonConfig(cfg *Config) error {
 	}
 	if cfg.RateLimitPerKeyRPM <= 0 || cfg.RateLimitPerIPRPM <= 0 {
 		return errors.New("rate limits must be positive")
+	}
+	if cfg.AuthFailureLimit < 0 || (cfg.AuthFailureLimit > 0 && cfg.AuthFailureWindow <= 0) {
+		return errors.New("AUTH_FAILURE_LIMIT must not be negative and AUTH_FAILURE_WINDOW must be positive")
 	}
 	if cfg.DiscoveryTTL <= 0 {
 		return errors.New("CAPABILITY_DISCOVERY_TTL must be positive")

@@ -6,7 +6,8 @@ values retain their existing behavior and fall back to safe defaults.
 
 ## The short version
 
-A working gateway needs two settings: `API_KEYS` and `ALLOWED_MODELS`. With
+A working gateway needs two settings: `API_KEYS` (or `API_KEY_HASHES`) and
+`ALLOWED_MODELS`. With
 Ollama on the same machine nothing else is required; `scripts/serve.sh` writes
 both, plus roomier limits for agents (see [Serve from a laptop](laptop.md)).
 Everything below is optional. [.env.example](../.env.example) lists every setting,
@@ -16,7 +17,11 @@ grouped, with its default in a comment; an empty value keeps the default.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `API_KEYS` | required | Comma-separated keys accepted from clients |
+| `API_KEYS` | required, or `API_KEY_HASHES` | Comma-separated keys accepted from clients |
+| `API_KEY_HASHES` | empty | Comma-separated `name:sha256:<hex>` entries: keys the gateway accepts but stores only as SHA-256 digests ([hashed keys](#hashed-keys)) |
+| `AUTH_FAILURE_LIMIT` | `10` | Failed authentications from one client address before it gets 429 for the rest of the window; `0` turns the lockout off |
+| `AUTH_FAILURE_WINDOW` | `15m` | Window for `AUTH_FAILURE_LIMIT` |
+| `TRUSTED_PROXIES` | empty | Comma-separated proxy addresses or CIDR ranges whose `X-Forwarded-For` gives the client address for per-IP limits and the lockout |
 | `ALLOWED_MODELS` | `qwen3:8b` | Global model allowlist; connection models must be a subset |
 | `LOCALM_CONFIG` | empty | Optional named-connections YAML path |
 | `LLM_PROVIDER` | `ollama` | Legacy mode: `ollama`, `lmstudio`, `llamacpp`, `localai`, or `custom` |
@@ -106,10 +111,40 @@ model-dependent tools, structured output, reasoning, and vision require YAML
 declaration or provider model metadata. Legacy environment mode keeps its
 historical pass-through behavior.
 
+## Hashed keys
+
+With `API_KEY_HASHES` the server never holds a usable key: a copied `.env`, a
+backup or a `docker inspect` reveals only digests. Each entry names its key, so
+one client can be revoked by deleting its entry. Create a key and its entry
+with the binary or the image:
+
+```bash
+localm keygen laptop
+docker run --rm ghcr.io/usmhic/localm:latest keygen laptop
+```
+
+The command prints the key once (`lm_` and 43 characters, 256 random bits) and
+the `laptop:sha256:<hex>` entry for `API_KEY_HASHES`. For a key you already
+have, the entry is `name:sha256:` followed by `printf %s "$KEY" | sha256sum`.
+`API_KEYS` and `API_KEY_HASHES` may be used together; a gateway needs at least
+one key in either.
+
+Every presented key is hashed and compared with every accepted digest in
+constant time. A client address that fails `AUTH_FAILURE_LIMIT` times within
+`AUTH_FAILURE_WINDOW` gets 429 with `Retry-After`, even with a valid key, until
+the window ends.
+
+Behind a reverse proxy every client arrives from the proxy's address, so per-IP
+limits and the lockout would treat all clients as one. Set `TRUSTED_PROXIES` to
+the proxy's address or network: LocalM then takes the right-most
+`X-Forwarded-For` address that is not a trusted proxy, and ignores the header
+from anyone else. Never trust a range that clients can connect from.
+
 ## Key rotation
 
-Place the old and new client keys in `API_KEYS`, deploy, move clients to the new
-key, then remove the old key and deploy again. Rotate upstream keys by changing
+Place the old and new client keys in `API_KEYS` (or their entries in
+`API_KEY_HASHES`), deploy, move clients to the new key, then remove the old key
+and deploy again. Rotate upstream keys by changing
 the environment variable referenced by `api_key_env` and restarting LocalM.
 
 Do not commit `.env`; it is ignored by Git and the Docker build context.

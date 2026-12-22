@@ -59,6 +59,11 @@ are rejected; LocalM never removes them silently. Successful compatible fields
 pass through, while upstream error bodies are replaced with sanitized
 OpenAI-style errors.
 
+**New to LocalM?** The [30-minute tutorial](docs/tutorial.md) runs it in front
+of a pretend model (no GPU needed) and walks you through every guardrail,
+failover and metric. [ARCHITECTURE.md](ARCHITECTURE.md) shows how it fits into
+a laptop, a GPU server or a cluster, and how to scale each.
+
 ## Quick start: serve your laptop's models
 
 Install [Ollama](https://ollama.com/download), pull a model, then:
@@ -187,6 +192,7 @@ Go 1.25 or newer is supported.
 mise install           # the pinned Go toolchain
 go mod download
 make check             # gofmt check, go vet, race-enabled tests, build
+make e2e               # end to end against two pretend models, no GPU needed
 make compose-check     # Compose files, scripts and examples
 make docker            # the production image, as localm:local
 make run               # the binary, with the settings in .env
@@ -195,12 +201,14 @@ make run               # the binary, with the settings in .env
 `make help` lists every target; each one is a plain Go or Docker command you can
 also run by hand.
 
-One CI workflow runs formatting, dependency verification, race-enabled tests,
-static analysis, secret scanning, Compose validation, and a container smoke
-test. After the checks pass, pushes to `main` publish `latest`, pushes to `dev`
-publish `dev`, and `vX.Y.Z` tags publish `X.Y.Z` and `X.Y`, all multi-architecture
-images at `ghcr.io/usmhic/localm` with a `sha-<commit>` tag beside them (see
+CI runs formatting, dependency verification, race-enabled tests, static
+analysis, secret scanning, the end-to-end check, Compose validation, and a
+container smoke test on every pull request. A separate workflow publishes
+`ghcr.io/usmhic/localm`: `vX.Y.Z` tags publish `X.Y.Z`, `X.Y` and `latest`, and
+merges to `main` publish `main` (see
 [Container images](docs/deployment.md#container-images)).
+[docs/development.md](docs/development.md) has the workflow and step-by-step
+recipes for common changes.
 
 ## Project structure
 
@@ -212,15 +220,20 @@ config.go             environment variables and the named-connections YAML
 capabilities.go       capability names, discovery cache, connection pauses
 provider.go           provider presets and upstream URL handling
 docs.go               embedded OpenAPI document and Swagger UI
+metrics.go            optional Prometheus metrics, on their own listener
 *_test.go             tests, next to the code they cover
 Dockerfile            multi-stage build of the static, non-root image
 docker-compose.yml    LocalM in front of the host's Ollama, plus an optional tunnel
 docker-compose.linux.yml  host networking for Linux, added by scripts/serve.sh
 scripts/serve.sh      one command to serve a laptop's models
+scripts/e2e.sh        end-to-end check against two pretend models
+deploy/server/        a GPU server: Ollama, LocalM, Caddy (HTTPS), optional Prometheus + Grafana
 localm.example.yaml   example named-connections file
 .env.example          every setting, grouped, with defaults in comments
-examples/             small clients (curl, Python) that call a running gateway
-docs/                 configuration, deployment, providers, laptop and agent guides
+examples/             clients (curl, Python) and fake-llm, a pretend model for tests and learning
+docs/                 tutorial, development recipes, internals, configuration, deployment, providers
+ARCHITECTURE.md       the system view: hosting tiers, scaling, supporting services
+AGENTS.md, CLAUDE.md  guidance for coding agents
 ```
 
 ## Contributing
@@ -248,13 +261,16 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow,
 
 ## Documentation
 
-- [Architecture and scaling](docs/architecture.md)
+- [Tutorial: LocalM in 30 minutes](docs/tutorial.md) - hands-on, no GPU needed
+- [Architecture, hosting and scaling](ARCHITECTURE.md)
+- [Internals](docs/architecture.md) - request flow and code boundaries
+- [Development guide](docs/development.md) - the loop, debugging, recipes
 - [Configuration reference](docs/configuration.md)
 - [Provider setup](docs/providers.md)
 - [Deployment](docs/deployment.md)
 - [Serve from a laptop](docs/laptop.md)
 - [Agent and tool-calling guide](docs/agents.md)
-- [Examples](examples/README.md) - curl and Python clients
+- [Examples](examples/README.md) - curl and Python clients, and a pretend model
 - [Engineering standards](STANDARDS.md)
 - [Package naming](PACKAGE_NAMING.md) - public module, executable, and image identifiers
 - [Coding-agent guide](AGENTS.md)

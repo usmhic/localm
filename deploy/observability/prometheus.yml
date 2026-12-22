@@ -1,0 +1,10 @@
+# Scrapes LocalM's optional metrics listener (METRICS_ADDR). Used by
+# deploy/server/compose.yml --profile observability.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: localm
+    static_configs:
+      - targets: ["localm:9464"]

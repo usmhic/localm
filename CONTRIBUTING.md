@@ -5,7 +5,15 @@ gateway, so focused changes and explicit compatibility behavior are more useful
 than broad frameworks or abstractions.
 
 Repository-wide conventions live in [STANDARDS.md](STANDARDS.md). Coding agents
-must also follow [AGENTS.md](AGENTS.md).
+must also follow [AGENTS.md](AGENTS.md) (Claude Code loads it through
+[CLAUDE.md](CLAUDE.md)).
+
+New to the code? The [tutorial](docs/tutorial.md) runs LocalM in front of a
+pretend model in 30 minutes, and the [development guide](docs/development.md)
+has step-by-step recipes for adding a setting, a provider preset, a metric or
+an API field. Contributions written with AI assistants are welcome on the same
+terms as any other: you understand the change, it has tests, and you ran the
+checks.
 
 ## Before starting
 
@@ -56,8 +64,9 @@ release and tag it `vX.Y.Z`.
 
 ## Required checks
 
-`make check` runs the Go checks below and `make compose-check` the Compose,
-script and example checks. By hand, the checks CI runs are:
+`make check` runs the Go checks below, `make e2e` the end-to-end check against
+two pretend models, and `make compose-check` the Compose, script and example
+checks. By hand, the checks CI runs are:
 
 ```bash
 gofmt -w *.go

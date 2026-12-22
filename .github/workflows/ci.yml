@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [dev, main]
+    tags: ["v*.*.*"]
   pull_request:
   workflow_dispatch:
 
@@ -67,7 +68,25 @@ jobs:
           docker compose config --no-interpolate --quiet
           docker compose --profile tunnel -f docker-compose.yml -f docker-compose.linux.yml config --no-interpolate --quiet
           bash -n scripts/serve.sh
-          docker build -t localm:ci .
+          bash -n examples/curl/chat.sh
+          python3 -m py_compile examples/python/chat.py
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
+
+      - name: Build image
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
+        with:
+          context: .
+          load: true
+          tags: localm:ci
+          cache-from: type=gha,scope=localm
+          cache-to: type=gha,scope=localm,mode=max
+
+      - name: Smoke-test image
+        shell: bash
+        run: |
+          set -euo pipefail
           container_name="localm-ci-${GITHUB_RUN_ID}"
           trap 'docker rm --force "$container_name" >/dev/null 2>&1 || true' EXIT
           docker run -d --name "$container_name" --read-only --cap-drop ALL \
@@ -95,9 +114,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
 
@@ -108,14 +124,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Name the image tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
+          # main -> latest, dev -> dev, vX.Y.Z -> X.Y.Z and X.Y, every build -> sha-<short commit>
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/dev' }}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-,format=short
+
       - name: Build and publish
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
         with:
           context: .
+          # The Dockerfile cross-compiles from the runner's platform, so no QEMU is needed.
           platforms: linux/amd64,linux/arm64
           outputs: type=image,push=true,oci-artifact=false
-          tags: |
-            ghcr.io/${{ github.repository }}:${{ github.ref_name == 'main' && 'latest' || 'dev' }}
-            ghcr.io/${{ github.repository }}:${{ github.ref_name == 'main' && 'latest' || 'dev' }}-${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: |
+            type=gha,scope=localm
+            type=gha,scope=localm-publish
+          cache-to: type=gha,scope=localm-publish,mode=max
           provenance: mode=max
           sbom: true

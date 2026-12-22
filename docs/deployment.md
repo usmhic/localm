@@ -77,6 +77,63 @@ Caddy on one machine, with Prometheus and Grafana as an optional profile.
 With the default `LOCALM_DOMAIN=localhost`, Caddy uses its own local certificate,
 which is handy for a first try (`curl -k https://localhost/healthz`).
 
+## An internet gateway
+
+[`deploy/gateway`](../deploy/gateway/compose.yml) puts LocalM on one machine (a
+small always-on server) in front of Ollama on another machine of the same
+network (the one with the GPU). Only Caddy is published; LocalM is reachable
+from Caddy alone and may reach only the model machine.
+
+Before you start:
+
+- On the model machine, let Ollama listen on the network
+  (`OLLAMA_HOST=0.0.0.0:11434`) and allow port 11434 **only from your LAN** in
+  its firewall. Never forward 11434 on your router: Ollama has no keys.
+- Point your domain at your public address and forward 443 (and 80) to the
+  gateway server, which needs Docker and SSH access with a key.
+
+[`deploy/gateway/gateway.sh`](../deploy/gateway/gateway.sh) does the rest. Run
+it on the server from a checkout, or from your own machine with
+`--host user@server`: it then copies this checkout over SSH and runs the same
+command there, so the server needs neither git nor registry access.
+
+```bash
+G="deploy/gateway/gateway.sh --host me@192.168.1.10"
+$G init --domain llm.example.com --ollama http://192.168.1.20:11434   # prints the first key once
+$G up                                     # build this checkout, start, show health
+$G check lm_...                           # refusal without a key, models, one reply
+$G harden --lan 192.168.1.0/24            # once; asks for your sudo password
+$G key add phone                          # another client key, printed once
+$G key revoke phone
+$G status ; $G logs localm ; $G down
+```
+
+`init` asks Ollama for its models unless you pass `--models`, and stores the key
+only as a digest in `API_KEY_HASHES` ([hashed keys](configuration.md#hashed-keys)).
+Run `up` again after pulling changes to redeploy.
+
+What the stack does:
+
+- Caddy is the only published service. It gets the certificate, forwards only
+  `GET`, `POST` and `OPTIONS` to `/v1/*`, `/healthz` and `/readyz`, answers 404
+  to everything else (so Ollama's `/api/*` is never reachable), caps bodies at
+  8 MB and sets HSTS and other security headers.
+- LocalM sits on an internal network with Caddy and on a second network whose
+  only way out (after `harden`) is the Ollama port. It trusts Caddy's
+  `X-Forwarded-For` (`TRUSTED_PROXIES`), so per-IP limits and the failed-auth
+  lockout apply to each real client.
+- Both containers are read-only, drop every capability, cannot gain privileges,
+  and have memory and process limits.
+- `harden` (sudo, Ubuntu or Debian) denies all incoming traffic except 80/443
+  and SSH from your LAN, pins LocalM's egress to Ollama, enables fail2ban for
+  SSH, key-only SSH for one user, automatic security updates, and kernel network
+  hardening. Keep an SSH session open until a new one works.
+
+Without the script: `cp .env.example .env`, set a key, `ALLOWED_MODELS`,
+`LOCALM_DOMAIN` and `OLLAMA_BASE_URL`, then
+`docker compose --env-file .env -f deploy/gateway/compose.yml up -d --build`
+and `sudo LAN=… OLLAMA_IP=… SSH_USER=$USER bash deploy/gateway/harden.sh`.
+
 ## Container images
 
 There is one image, `ghcr.io/usmhic/localm`, built from the root `Dockerfile`.

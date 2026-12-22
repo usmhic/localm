@@ -21,6 +21,24 @@ All notable changes to localm are documented here. The format follows
 
 ### Added
 
+- Hashed client keys: `API_KEY_HASHES` takes named `name:sha256:<hex>`
+  entries, so the server never holds a usable key, and one client can be
+  revoked by name. `localm keygen NAME` prints a new key and its entry. Every
+  key, plain or hashed, is now compared by digest in constant time.
+- A failed-authentication lockout: an address that fails `AUTH_FAILURE_LIMIT`
+  times (default 10) within `AUTH_FAILURE_WINDOW` (default 15m) gets 429 with
+  code `auth_rate_limited` until the window ends.
+- `TRUSTED_PROXIES`: behind a reverse proxy, per-IP limits and the lockout use
+  the client address from `X-Forwarded-For`, believed only from those proxies.
+- Every 429 now carries `Retry-After`, `/v1/*` answers carry
+  `Cache-Control: no-store`, and all answers carry `X-Content-Type-Options:
+  nosniff` and `Referrer-Policy: no-referrer`.
+- `deploy/gateway`: LocalM and Caddy as an internet gateway in front of Ollama
+  on another machine of the LAN, and `gateway.sh` to deploy it from your own
+  machine over SSH (`init`, `up`, `check`, `key add/list/revoke`, `harden`).
+  Only `GET`/`POST` to `/v1/*` and the health routes are forwarded, the
+  containers are read-only and unprivileged, and `harden` sets up ufw, pins
+  LocalM's egress to the model machine and hardens SSH.
 - Optional Prometheus metrics on a separate listener (`METRICS_ADDR`, off by
   default): requests by route and status, latency, upstream outcomes per
   connection, failovers, slots, queue and paused connections. No keys, models,

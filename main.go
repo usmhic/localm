@@ -2,13 +2,11 @@ package main
 
 import (
 	"context"
-	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log"
-	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -24,6 +22,8 @@ import (
 type Bridge struct {
 	cfg          Config
 	connections  []*connection
+	keys         []clientKey
+	authFailures *failureTracker
 	keyLimiter   *fixedWindowLimiter
 	ipLimiter    *fixedWindowLimiter
 	semaphore    chan struct{}
@@ -74,6 +74,12 @@ type inferenceSpec struct {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "keygen" {
+		if err := runKeygen(os.Args[2:], os.Stdout); err != nil {
+			log.Fatalf("keygen: %v", err)
+		}
+		return
+	}
 	cfg, err := loadConfig()
 	if err != nil {
 		log.Fatalf("invalid configuration: %v", err)
@@ -145,14 +151,16 @@ func newBridge(cfg Config, client *http.Client) *Bridge {
 		}
 		return connections[i].config.Priority > connections[j].config.Priority
 	})
-	return &Bridge{cfg: cfg, connections: connections, keyLimiter: newFixedWindowLimiter(cfg.RateLimitPerKeyRPM, time.Minute), ipLimiter: newFixedWindowLimiter(cfg.RateLimitPerIPRPM, time.Minute), semaphore: make(chan struct{}, cfg.MaxConcurrent), metrics: newMetrics()}
+	return &Bridge{cfg: cfg, connections: connections, keys: clientKeys(cfg.APIKeys, cfg.KeyHashes), authFailures: newFailureTracker(cfg.AuthFailureLimit, cfg.AuthFailureWindow), keyLimiter: newFixedWindowLimiter(cfg.RateLimitPerKeyRPM, time.Minute), ipLimiter: newFixedWindowLimiter(cfg.RateLimitPerIPRPM, time.Minute), semaphore: make(chan struct{}, cfg.MaxConcurrent), metrics: newMetrics()}
 }
 
 func newFixedWindowLimiter(limit int, window time.Duration) *fixedWindowLimiter {
 	return &fixedWindowLimiter{limit: limit, window: window, entries: make(map[string]windowEntry), nextCleanup: time.Now().Add(window)}
 }
 
-func (l *fixedWindowLimiter) Allow(id string, now time.Time) bool {
+// Allow counts one request for id. When the window is full it reports false and how long until
+// the window resets, for the Retry-After header.
+func (l *fixedWindowLimiter) Allow(id string, now time.Time) (bool, time.Duration) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if !now.Before(l.nextCleanup) {
@@ -166,14 +174,14 @@ func (l *fixedWindowLimiter) Allow(id string, now time.Time) bool {
 	entry, ok := l.entries[id]
 	if !ok || now.After(entry.reset) {
 		l.entries[id] = windowEntry{count: 1, reset: now.Add(l.window)}
-		return true
+		return true, 0
 	}
 	if entry.count >= l.limit {
-		return false
+		return false, entry.reset.Sub(now)
 	}
 	entry.count++
 	l.entries[id] = entry
-	return true
+	return true, 0
 }
 
 func (b *Bridge) routes() http.Handler {
@@ -189,7 +197,21 @@ func (b *Bridge) routes() http.Handler {
 	mux.HandleFunc("/v1/chat/completions", b.inference(inferenceSpec{operation: CapabilityChatCompletions, requiredField: "messages", tokenFields: []string{"max_tokens", "max_completion_tokens"}}))
 	mux.HandleFunc("/v1/responses", b.inference(inferenceSpec{operation: CapabilityResponses, requiredField: "input", tokenFields: []string{"max_output_tokens"}}))
 	mux.HandleFunc("/v1/embeddings", b.inference(inferenceSpec{operation: CapabilityEmbeddings, requiredField: "input"}))
-	return b.withLogging(b.withCORS(mux))
+	return b.withLogging(withSecurityHeaders(b.withCORS(mux)))
+}
+
+// withSecurityHeaders keeps API answers out of caches and stops browsers from guessing content
+// types. The docs pages keep their own needs (they load Swagger UI), so only /v1/ is no-store.
+func withSecurityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		if strings.HasPrefix(r.URL.Path, "/v1/") {
+			h.Set("Cache-Control", "no-store")
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (b *Bridge) withLogging(next http.Handler) http.Handler {
@@ -262,8 +284,7 @@ func (b *Bridge) models(w http.ResponseWriter, r *http.Request) {
 		writeOpenAIError(w, http.StatusMethodNotAllowed, "method not allowed", "invalid_request_error", "", "")
 		return
 	}
-	if _, ok := b.authorizedAPIKey(r); !ok {
-		writeOpenAIError(w, http.StatusUnauthorized, "invalid authentication credentials", "authentication_error", "", "invalid_api_key")
+	if _, ok := b.authenticate(w, r); !ok {
 		return
 	}
 	models := make([]string, 0, len(b.cfg.AllowedModels))
@@ -287,8 +308,7 @@ func (b *Bridge) capabilities(w http.ResponseWriter, r *http.Request) {
 		writeOpenAIError(w, http.StatusMethodNotAllowed, "method not allowed", "invalid_request_error", "", "")
 		return
 	}
-	if _, ok := b.authorizedAPIKey(r); !ok {
-		writeOpenAIError(w, http.StatusUnauthorized, "invalid authentication credentials", "authentication_error", "", "invalid_api_key")
+	if _, ok := b.authenticate(w, r); !ok {
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), b.cfg.ReadinessTimeout)
@@ -360,17 +380,18 @@ func (b *Bridge) inference(spec inferenceSpec) http.HandlerFunc {
 			writeOpenAIError(w, http.StatusServiceUnavailable, "service shutting down", "server_error", "", "")
 			return
 		}
-		apiKey, ok := b.authorizedAPIKey(r)
+		keyID, ok := b.authenticate(w, r)
 		if !ok {
-			writeOpenAIError(w, http.StatusUnauthorized, "invalid authentication credentials", "authentication_error", "", "invalid_api_key")
 			return
 		}
 		now := time.Now()
-		if !b.keyLimiter.Allow(apiKey, now) {
+		if allowed, wait := b.keyLimiter.Allow(keyID, now); !allowed {
+			w.Header().Set("Retry-After", retryAfterSeconds(wait))
 			writeOpenAIError(w, http.StatusTooManyRequests, "rate limit exceeded for api key", "rate_limit_error", "", "rate_limit_exceeded")
 			return
 		}
-		if !b.ipLimiter.Allow(clientIP(r), now) {
+		if allowed, wait := b.ipLimiter.Allow(b.clientIP(r), now); !allowed {
+			w.Header().Set("Retry-After", retryAfterSeconds(wait))
 			writeOpenAIError(w, http.StatusTooManyRequests, "rate limit exceeded for ip", "rate_limit_error", "", "rate_limit_exceeded")
 			return
 		}
@@ -658,50 +679,4 @@ func extractBearerToken(header string) (string, bool) {
 		return "", false
 	}
 	return strings.TrimSpace(parts[1]), true
-}
-
-func (b *Bridge) authorizedAPIKey(r *http.Request) (string, bool) {
-	apiKey, ok := extractBearerToken(r.Header.Get("Authorization"))
-	if !ok || !isAuthorizedAPIKey(apiKey, b.cfg.APIKeys) {
-		return "", false
-	}
-	return apiKey, true
-}
-
-func isAuthorizedAPIKey(given string, allowed []string) bool {
-	if given == "" || len(allowed) == 0 {
-		return false
-	}
-	match := 0
-	for _, key := range allowed {
-		match |= constantTimeStringEqual(given, key)
-	}
-	return match != 0
-}
-
-func constantTimeStringEqual(a, b string) int {
-	maxLen := len(a)
-	if len(b) > maxLen {
-		maxLen = len(b)
-	}
-	var diff byte
-	for i := 0; i < maxLen; i++ {
-		var ab, bb byte
-		if i < len(a) {
-			ab = a[i]
-		}
-		if i < len(b) {
-			bb = b[i]
-		}
-		diff |= ab ^ bb
-	}
-	return subtle.ConstantTimeEq(int32(len(a)), int32(len(b))) & subtle.ConstantTimeByteEq(diff, 0)
-}
-
-func clientIP(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }

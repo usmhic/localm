@@ -56,3 +56,6 @@ LICENSE
 docker-compose.yml
 README.md
 scripts
+examples
+Makefile
+.gitattributes

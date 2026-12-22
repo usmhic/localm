@@ -9,7 +9,8 @@ values retain their existing behavior and fall back to safe defaults.
 A working gateway needs two settings: `API_KEYS` and `ALLOWED_MODELS`. With
 Ollama on the same machine nothing else is required; `scripts/serve.sh` writes
 both, plus roomier limits for agents (see [Serve from a laptop](laptop.md)).
-Everything below is optional.
+Everything below is optional. [.env.example](../.env.example) lists every setting,
+grouped, with its default in a comment; an empty value keeps the default.
 
 ## Environment variables
 
@@ -118,7 +119,8 @@ Compose setting. Empty optional values retain the documented defaults.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `LOCALM_IMAGE_TAG` | `latest` | Image tag Compose pulls |
+| `LOCALM_IMAGE_TAG` | `latest` | Image tag Compose pulls: `latest`, `dev`, a release such as `0.1.0`, or `sha-<commit>` ([tags](deployment.md#container-images)) |
 | `LOCALM_BIND_ADDRESS` | `127.0.0.1` | Host address Compose publishes LocalM on |
 | `LOCALM_PORT` | `8080` | Host port Compose publishes LocalM on |
 | `CLOUDFLARE_TUNNEL_TOKEN` | empty | A named Cloudflare tunnel (fixed hostname); empty uses a quick tunnel on a random address |
+| `CLOUDFLARE_TUNNEL_COMMAND` | quick tunnel to LocalM | `cloudflared` arguments; `scripts/serve.sh` sets `tunnel --no-autoupdate run` when a token is present |

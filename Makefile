@@ -1,0 +1,37 @@
+# The same checks CI runs. `make check` runs the Go checks; `make help` lists every target.
+.PHONY: help fmt fmt-check lint test build run docker compose-check check
+
+IMAGE ?= localm:local
+
+help: ## List the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
+
+fmt: ## Format the Go code
+	gofmt -w *.go
+
+fmt-check: ## Fail if any Go file needs formatting
+	@test -z "$$(gofmt -l *.go)" || { gofmt -l *.go; exit 1; }
+
+lint: fmt-check ## Format check and static analysis
+	go vet ./...
+
+test: ## Run the tests with the race detector
+	go test -race -count=1 ./...
+
+build: ## Build the binary into ./localm
+	go build -trimpath -o localm .
+
+run: build ## Run the binary with the settings in .env
+	set -a; [ -f .env ] && . ./.env; set +a; ./localm
+
+docker: ## Build the production image as $(IMAGE)
+	docker build -t $(IMAGE) .
+
+compose-check: ## Validate the Compose files, scripts and examples
+	docker compose config --no-interpolate --quiet
+	docker compose --profile tunnel -f docker-compose.yml -f docker-compose.linux.yml config --no-interpolate --quiet
+	bash -n scripts/serve.sh
+	bash -n examples/curl/chat.sh
+	python3 -m py_compile examples/python/chat.py
+
+check: lint test build ## Format, vet, test and build

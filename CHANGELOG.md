@@ -6,7 +6,24 @@ All notable changes to localm are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Container images: one clear tag scheme at `ghcr.io/usmhic/localm`: `latest`
+  (main), `dev`, `X.Y.Z` and `X.Y` (release tags) and `sha-<commit>`. The old
+  `prod`, `prod-<sha>`, `dev-<sha>` and `latest-<sha>` tags are no longer updated.
+- Image builds reuse a GitHub Actions layer cache and no longer start QEMU
+  (the Dockerfile already cross-compiles); release tags now publish images.
+- `.env.example` lists every setting again, grouped, each with its default in a
+  comment; `API_KEYS` and `ALLOWED_MODELS` are still the only two to fill in.
+
 ### Added
+
+- `Makefile` with the CI checks (`make check`, `make compose-check`,
+  `make docker`, `make run`).
+- `examples/` with curl and standard-library Python clients, checked in CI.
+- Dependabot for Go modules, GitHub Actions, the Dockerfile and Compose images.
+- `.gitattributes`, a project-structure section in the README, and branch
+  rules in CONTRIBUTING.md.
 
 - Failover: a connection that can't be reached or answers 429/5xx before
   anything was relayed is skipped for the next eligible one (`FAILOVER`).
@@ -17,8 +34,8 @@ All notable changes to localm are documented here. The format follows
 - Serving a laptop's models (`scripts/serve.sh`, docs/laptop.md): native Ollama
   for the GPU, LocalM in front through Docker Compose (host networking on
   Linux), an optional Cloudflare tunnel, and limits sized for agents.
-- A short `.env.example`: `API_KEYS` and `ALLOWED_MODELS` are all a working
-  gateway needs; every other setting is in docs/configuration.md.
+- A two-setting setup: `API_KEYS` and `ALLOWED_MODELS` are all a working
+  gateway needs; every other setting is optional (docs/configuration.md).
 - Optional strict YAML configuration for multiple named connections with
   explicit local/remote trust, model subsets, capability profiles, and priority
   routing.

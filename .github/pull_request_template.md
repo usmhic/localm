@@ -4,10 +4,8 @@
 
 ## How was it tested?
 
-- [ ] `go test -race ./...`
-- [ ] `go vet ./...`
-- [ ] `go build ./...`
-- [ ] `docker compose --no-interpolate config --quiet`
+- [ ] `make check` (gofmt, `go vet`, `go test -race`, `go build`)
+- [ ] `make compose-check`
 - [ ] `docker build -t localm:test .`
 
 ## Checklist

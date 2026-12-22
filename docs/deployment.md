@@ -9,7 +9,7 @@ curl http://localhost:8080/healthz
 ```
 
 Compose pulls `ghcr.io/usmhic/localm:latest` when it is missing. Set
-`LOCALM_IMAGE_TAG=dev` in `.env` to use the development image, or run
+`LOCALM_IMAGE_TAG=main` in `.env` to use the newest merged code, or run
 `docker compose up --build` to build the current checkout. Compose binds port
 `8080` to `127.0.0.1` by default; `LOCALM_BIND_ADDRESS` and `LOCALM_PORT` can
 change that mapping explicitly. Put an HTTPS reverse proxy or secure tunnel in
@@ -37,27 +37,69 @@ Keep upstream keys in deployment secrets/environment variables referenced by
 To serve the models on the machine with the GPU, run Ollama natively and
 `scripts/serve.sh up` (optionally `--tunnel`): see [Serve from a laptop](laptop.md).
 
+## A GPU server
+
+[`deploy/server/compose.yml`](../deploy/server/compose.yml) is tier 1 from
+[ARCHITECTURE.md](../ARCHITECTURE.md#tier-1-one-gpu-server): Ollama, LocalM and
+Caddy on one machine, with Prometheus and Grafana as an optional profile.
+
+| Service | Image | Reachable from | Purpose |
+| --- | --- | --- | --- |
+| `ollama` | `ollama/ollama` | `localm` only | Runs the models; models persist in the `ollama-models` volume |
+| `localm` | `ghcr.io/usmhic/localm` | `caddy`, `prometheus` | Keys, limits, routing; metrics on `:9464` inside the stack |
+| `caddy` | `caddy` | the internet, ports 80 and 443 | HTTPS for `LOCALM_DOMAIN`, with automatic certificates |
+| `prometheus` | `prom/prometheus` | nothing outside the stack | Scrapes LocalM every 15 seconds, keeps 15 days |
+| `grafana` | `grafana/grafana` | `127.0.0.1:3000` on the server | The provisioned "LocalM overview" dashboard |
+
+1. Point a DNS record for your domain at the server, and open ports 80 and 443.
+2. In the repository root, `cp .env.example .env` and set `API_KEYS`,
+   `ALLOWED_MODELS` and `LOCALM_DOMAIN`. Match `MAX_CONCURRENT_LLM` to
+   `OLLAMA_NUM_PARALLEL` (both default to 4).
+3. Start it (drop `-f deploy/server/compose.gpu.yml` on a machine without an
+   NVIDIA GPU, and `--profile observability` if you don't want dashboards):
+
+   ```bash
+   docker compose --env-file .env -f deploy/server/compose.yml \
+     -f deploy/server/compose.gpu.yml --profile observability up -d
+   ```
+
+4. Pull the models you allowed, then check the gateway from anywhere:
+
+   ```bash
+   docker compose --env-file .env -f deploy/server/compose.yml exec ollama ollama pull qwen3:8b
+   curl https://your.domain/healthz
+   ```
+
+5. For the dashboard, open an SSH tunnel (`ssh -L 3000:127.0.0.1:3000 your-server`)
+   and visit <http://localhost:3000>. Sign in as `admin` with
+   `GRAFANA_ADMIN_PASSWORD` (or `admin`, which Grafana asks you to change).
+
+With the default `LOCALM_DOMAIN=localhost`, Caddy uses its own local certificate,
+which is handy for a first try (`curl -k https://localhost/healthz`).
+
 ## Container images
 
-There is one image, `ghcr.io/usmhic/localm`, built from the root `Dockerfile` for
-`linux/amd64` and `linux/arm64`. CI publishes it only after the checks pass; pull
-requests build and smoke-test it but never publish.
+There is one image, `ghcr.io/usmhic/localm`, built from the root `Dockerfile`.
+`.github/workflows/docker.yml` publishes it after a merge to `main` or a
+release tag; pull requests and `dev` build and smoke-test it in CI and publish
+nothing. Release images are multi-architecture (`linux/amd64`, `linux/arm64`).
 
 | Tag | Published from | Use it for |
 | --- | --- | --- |
-| `latest` | every push to `main` | The current release line |
-| `dev` | every push to `dev` | Trying unreleased changes |
-| `X.Y.Z`, `X.Y` | a `vX.Y.Z` tag on `main` | Pinning a release |
+| `X.Y.Z`, `X.Y` | a `vX.Y.Z` tag on `main` | Pinning a release (recommended) |
+| `latest` | the newest `vX.Y.Z` tag | Following releases |
+| `main` | every merge to `main` (`linux/amd64`) | The newest merged code |
 | `sha-<commit>` | every published build (7-character commit) | Pinning an exact build |
 
 ```bash
 docker pull ghcr.io/usmhic/localm:latest
-docker pull ghcr.io/usmhic/localm:dev
 ```
 
-Earlier builds were also tagged `prod`, `prod-<sha>`, `dev-<sha>` and `latest-<sha>`.
-Those tags stay in the registry but are no longer updated: move to `latest`, a
-release tag or `sha-<commit>`.
+These names and tags follow the scheme shared by every usmhic repository.
+Earlier builds were also tagged `dev`, `prod`, `prod-<sha>`, `dev-<sha>` and
+`latest-<sha>`. Those tags stay in the registry but are no longer updated: move
+to `latest`, a release tag or `sha-<commit>`. Until the first release tag
+exists, `latest` is the image built from `main` on 22 December 2026.
 
 Every published image carries OCI labels (title, description, source, license,
 revision), BuildKit provenance and an SBOM. The build is multi-stage: Go

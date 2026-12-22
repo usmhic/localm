@@ -8,23 +8,41 @@ All notable changes to localm are documented here. The format follows
 
 ### Changed
 
-- Container images: one clear tag scheme at `ghcr.io/usmhic/localm`: `latest`
-  (main), `dev`, `X.Y.Z` and `X.Y` (release tags) and `sha-<commit>`. The old
-  `prod`, `prod-<sha>`, `dev-<sha>` and `latest-<sha>` tags are no longer updated.
+- Container images follow the scheme shared by every usmhic repository:
+  `vX.Y.Z` tags publish `X.Y.Z`, `X.Y` and `latest` (amd64 and arm64), merges
+  to `main` publish `main`, and every published image gets `sha-<commit>`.
+  `dev` and pull requests no longer publish. Publishing moved to
+  `.github/workflows/docker.yml`. The old `dev`, `prod`, `prod-<sha>`,
+  `dev-<sha>` and `latest-<sha>` tags stay in the registry but are not updated.
 - Image builds reuse a GitHub Actions layer cache and no longer start QEMU
-  (the Dockerfile already cross-compiles); release tags now publish images.
+  (the Dockerfile already cross-compiles).
 - `.env.example` lists every setting again, grouped, each with its default in a
   comment; `API_KEYS` and `ALLOWED_MODELS` are still the only two to fill in.
 
 ### Added
 
+- Optional Prometheus metrics on a separate listener (`METRICS_ADDR`, off by
+  default): requests by route and status, latency, upstream outcomes per
+  connection, failovers, slots, queue and paused connections. No keys, models,
+  prompts or addresses in labels.
+- `deploy/server`: a GPU server in one Compose file (Ollama, LocalM, Caddy with
+  automatic HTTPS), an NVIDIA GPU overlay, and an `observability` profile with
+  Prometheus and a provisioned Grafana dashboard.
+- `ARCHITECTURE.md`: the parts, where each runs (laptop, GPU server, several
+  model servers, replicas), how to scale, and which supporting services were
+  added or left out and why.
+- A 30-minute hands-on tutorial (`docs/tutorial.md`) with a pretend model,
+  `examples/fake-llm`, so no GPU is needed.
+- `scripts/e2e.sh` (`make e2e`), run in CI: failover, limits, tools, streaming
+  and metrics against two pretend models.
+- `docs/development.md` with recipes, `CLAUDE.md` and Copilot instructions
+  pointing at `AGENTS.md`, and a test that keeps `.env.example` complete.
 - `Makefile` with the CI checks (`make check`, `make compose-check`,
   `make docker`, `make run`).
 - `examples/` with curl and standard-library Python clients, checked in CI.
 - Dependabot for Go modules, GitHub Actions, the Dockerfile and Compose images.
 - `.gitattributes`, a project-structure section in the README, and branch
   rules in CONTRIBUTING.md.
-
 - Failover: a connection that can't be reached or answers 429/5xx before
   anything was relayed is skipped for the next eligible one (`FAILOVER`).
 - Failing connections are paused, from `FAILURE_PAUSE` doubling to

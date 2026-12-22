@@ -23,6 +23,7 @@ var environmentNamePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 type Config struct {
 	ListenAddr         string
+	MetricsAddr        string // Optional Prometheus listener; empty turns it off.
 	ProviderName       string // Legacy single-connection compatibility.
 	UpstreamBaseURL    string // Legacy single-connection compatibility.
 	UpstreamAPIKey     string // Legacy single-connection compatibility.
@@ -85,6 +86,7 @@ type fileConnectionConfig struct {
 func loadConfig() (Config, error) {
 	cfg := Config{
 		ListenAddr:         getEnv("LISTEN_ADDR", ":8080"),
+		MetricsAddr:        getEnv("METRICS_ADDR", ""),
 		MaxBodyBytes:       getEnvInt64("MAX_BODY_BYTES", 1<<20),
 		MaxTokens:          getEnvInt("MAX_TOKENS", 1024),
 		DefaultMaxTokens:   getEnvInt("DEFAULT_MAX_TOKENS", 512),
@@ -142,6 +144,9 @@ func loadConfig() (Config, error) {
 func validateCommonConfig(cfg *Config) error {
 	if cfg.MaxBodyBytes <= 0 {
 		return errors.New("MAX_BODY_BYTES must be positive")
+	}
+	if cfg.MetricsAddr != "" && cfg.MetricsAddr == cfg.ListenAddr {
+		return errors.New("METRICS_ADDR must differ from LISTEN_ADDR")
 	}
 	if cfg.MaxTokens <= 0 || cfg.DefaultMaxTokens <= 0 {
 		return errors.New("MAX_TOKENS and DEFAULT_MAX_TOKENS must be positive")

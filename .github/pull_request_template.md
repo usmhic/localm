@@ -5,6 +5,7 @@
 ## How was it tested?
 
 - [ ] `make check` (gofmt, `go vet`, `go test -race`, `go build`)
+- [ ] `make e2e`
 - [ ] `make compose-check`
 - [ ] `docker build -t localm:test .`
 

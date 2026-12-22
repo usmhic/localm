@@ -1,4 +1,9 @@
-# Architecture and scaling
+# Internals: request flow and code
+
+This page is the inside of the LocalM binary. For the system view (the parts,
+where each runs, how to scale, which supporting services to add) read
+[ARCHITECTURE.md](../ARCHITECTURE.md). To watch each mechanism below in action,
+follow the [tutorial](tutorial.md).
 
 ## Scope
 
@@ -88,7 +93,17 @@ credentials, or model data.
 
 Run replicas behind a reverse proxy when needed. Rate limits, concurrency, and
 discovery caches are per replica. Use an edge/distributed limiter when limits
-must be global, and scale inference connections independently.
+must be global, and scale inference connections independently. The tiers and the
+order in which to scale are in [ARCHITECTURE.md](../ARCHITECTURE.md#how-it-scales-in-order).
+
+## Metrics
+
+With `METRICS_ADDR` set, `main` starts a second `http.Server` that serves only
+`/metrics` in the Prometheus text format. Counters live in `metrics.go`: the
+logging middleware records every request's route (from a fixed set), status and
+duration, and `forward` records each upstream attempt's outcome and each
+failover. Gauges (slots, queue, paused connections) are read at scrape time.
+Labels never carry keys, models, client addresses or URLs.
 
 ## Code boundaries
 
@@ -99,6 +114,7 @@ must be global, and scale inference connections independently.
 - `provider.go`: generic compatible transport, model parsing, streaming, and
   sanitized upstream errors.
 - `docs.go`: embedded OpenAPI and Swagger UI.
+- `metrics.go`: counters, histogram and the Prometheus text output.
 
 ## Serving a laptop
 

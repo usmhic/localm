@@ -43,6 +43,7 @@ grouped, with its default in a comment; an empty value keeps the default.
 | `SERVER_IDLE_TIMEOUT` | `60s` | Keep-alive idle timeout |
 | `CORS_ENABLED` | `false` | Enable browser cross-origin access |
 | `CORS_ALLOWED_ORIGINS` | empty | Comma-separated exact origins, or `*` |
+| `METRICS_ADDR` | empty (off) | Address of a separate Prometheus `/metrics` listener, e.g. `127.0.0.1:9464`; must differ from `LISTEN_ADDR` |
 
 `OLLAMA_BASE_URL` remains a compatibility alias when `LLM_PROVIDER=ollama` and
 `UPSTREAM_BASE_URL` is absent. `MAX_CONCURRENT_OLLAMA` remains a fallback for
@@ -119,8 +120,19 @@ Compose setting. Empty optional values retain the documented defaults.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `LOCALM_IMAGE_TAG` | `latest` | Image tag Compose pulls: `latest`, `dev`, a release such as `0.1.0`, or `sha-<commit>` ([tags](deployment.md#container-images)) |
+| `LOCALM_IMAGE_TAG` | `latest` | Image tag Compose pulls: `latest`, `main`, a release such as `0.1.0`, or `sha-<commit>` ([tags](deployment.md#container-images)) |
 | `LOCALM_BIND_ADDRESS` | `127.0.0.1` | Host address Compose publishes LocalM on |
 | `LOCALM_PORT` | `8080` | Host port Compose publishes LocalM on |
 | `CLOUDFLARE_TUNNEL_TOKEN` | empty | A named Cloudflare tunnel (fixed hostname); empty uses a quick tunnel on a random address |
 | `CLOUDFLARE_TUNNEL_COMMAND` | quick tunnel to LocalM | `cloudflared` arguments; `scripts/serve.sh` sets `tunnel --no-autoupdate run` when a token is present |
+
+## GPU server
+
+Read by [`deploy/server/compose.yml`](../deploy/server/compose.yml) only.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `LOCALM_DOMAIN` | `localhost` | Domain Caddy serves LocalM on, with an automatic certificate |
+| `OLLAMA_NUM_PARALLEL` | `4` | Requests Ollama runs at once; set `MAX_CONCURRENT_LLM` to the same value |
+| `OLLAMA_KEEP_ALIVE` | `30m` | How long Ollama keeps a model loaded after its last request |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana's admin password (profile `observability`); Grafana asks you to change the default |

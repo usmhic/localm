@@ -1,0 +1,11 @@
+# Give Ollama the server's NVIDIA GPUs (needs the NVIDIA Container Toolkit on the host).
+#   docker compose -f deploy/server/compose.yml -f deploy/server/compose.gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

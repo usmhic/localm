@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: [dev, main]
-    tags: ["v*.*.*"]
   pull_request:
   workflow_dispatch:
 
@@ -60,6 +59,10 @@ jobs:
           go vet ./...
           go build -trimpath ./...
 
+      - name: End-to-end check against pretend models
+        shell: bash
+        run: scripts/e2e.sh
+
       - name: Check container
         shell: bash
         run: |
@@ -69,7 +72,9 @@ jobs:
           docker compose --profile tunnel -f docker-compose.yml -f docker-compose.linux.yml config --no-interpolate --quiet
           bash -n scripts/serve.sh
           bash -n examples/curl/chat.sh
-          python3 -m py_compile examples/python/chat.py
+          python3 -m py_compile examples/python/chat.py examples/fake-llm/fake_llm.py
+          docker compose --env-file .env -f deploy/server/compose.yml -f deploy/server/compose.gpu.yml --profile observability config --quiet
+          python3 -c 'import json,sys; json.load(open(sys.argv[1]))' deploy/observability/grafana/dashboards/localm-overview.json
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
@@ -97,59 +102,3 @@ jobs:
             http://127.0.0.1:18080/healthz >/dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' \
             http://127.0.0.1:18080/v1/models)" = "401"
-
-  publish:
-    name: Publish image
-    needs: check
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Name the image tags
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
-        with:
-          images: ghcr.io/${{ github.repository }}
-          flavor: latest=false
-          # main -> latest, dev -> dev, vX.Y.Z -> X.Y.Z and X.Y, every build -> sha-<short commit>
-          tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/dev' }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=sha,prefix=sha-,format=short
-
-      - name: Build and publish
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
-        with:
-          context: .
-          # The Dockerfile cross-compiles from the runner's platform, so no QEMU is needed.
-          platforms: linux/amd64,linux/arm64
-          outputs: type=image,push=true,oci-artifact=false
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: |
-            type=gha,scope=localm
-            type=gha,scope=localm-publish
-          cache-to: type=gha,scope=localm-publish,mode=max
-          provenance: mode=max
-          sbom: true

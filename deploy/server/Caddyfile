@@ -1,0 +1,16 @@
+# HTTPS in front of LocalM. With a real domain pointing at this server, Caddy gets and renews
+# a certificate by itself; with the default "localhost" it uses its own local certificate.
+{$LOCALM_DOMAIN} {
+	encode zstd gzip
+
+	reverse_proxy localm:8080 {
+		# Send streamed tokens to the client as soon as they arrive.
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}

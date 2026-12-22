@@ -29,6 +29,7 @@ type Bridge struct {
 	semaphore    chan struct{}
 	queued       atomic.Int64
 	shuttingDown atomic.Bool
+	metrics      *metrics
 }
 
 type fixedWindowLimiter struct {
@@ -86,6 +87,18 @@ func main() {
 			errCh <- err
 		}
 	}()
+	var metricsServer *http.Server
+	if cfg.MetricsAddr != "" {
+		mux := http.NewServeMux()
+		mux.HandleFunc("/metrics", bridge.metricsHandler)
+		metricsServer = &http.Server{Addr: cfg.MetricsAddr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second}
+		go func() {
+			log.Printf("{\"level\":\"info\",\"msg\":\"metrics_start\",\"addr\":%q}", cfg.MetricsAddr)
+			if err := metricsServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errCh <- err
+			}
+		}()
+	}
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 	select {
@@ -98,6 +111,9 @@ func main() {
 		defer cancel()
 		if err := server.Shutdown(ctx); err != nil {
 			log.Fatalf("shutdown error: %v", err)
+		}
+		if metricsServer != nil {
+			_ = metricsServer.Shutdown(ctx)
 		}
 		log.Printf("{\"level\":\"info\",\"msg\":\"shutdown_complete\"}")
 	}
@@ -129,7 +145,7 @@ func newBridge(cfg Config, client *http.Client) *Bridge {
 		}
 		return connections[i].config.Priority > connections[j].config.Priority
 	})
-	return &Bridge{cfg: cfg, connections: connections, keyLimiter: newFixedWindowLimiter(cfg.RateLimitPerKeyRPM, time.Minute), ipLimiter: newFixedWindowLimiter(cfg.RateLimitPerIPRPM, time.Minute), semaphore: make(chan struct{}, cfg.MaxConcurrent)}
+	return &Bridge{cfg: cfg, connections: connections, keyLimiter: newFixedWindowLimiter(cfg.RateLimitPerKeyRPM, time.Minute), ipLimiter: newFixedWindowLimiter(cfg.RateLimitPerIPRPM, time.Minute), semaphore: make(chan struct{}, cfg.MaxConcurrent), metrics: newMetrics()}
 }
 
 func newFixedWindowLimiter(limit int, window time.Duration) *fixedWindowLimiter {
@@ -181,6 +197,7 @@ func (b *Bridge) withLogging(next http.Handler) http.Handler {
 		start := time.Now()
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		next.ServeHTTP(rec, r)
+		b.metrics.observeRequest(r.URL.Path, rec.status, time.Since(start))
 		log.Printf("{\"level\":\"info\",\"msg\":\"request\",\"method\":%q,\"path\":%q,\"status\":%d,\"duration_ms\":%d}", r.Method, r.URL.Path, rec.status, time.Since(start).Milliseconds())
 	})
 }
@@ -430,7 +447,9 @@ func (b *Bridge) forward(ctx context.Context, w http.ResponseWriter, r *http.Req
 				return // The client went away; there is nobody to answer.
 			}
 			selected.recordFailure(time.Now(), b.cfg.FailurePause, b.cfg.FailurePauseMax)
+			b.metrics.observeUpstream(selected.config.Name, "unreachable")
 			if !last && ctx.Err() == nil {
+				b.metrics.observeFailover()
 				continue
 			}
 			writeOpenAIError(w, http.StatusBadGateway, "upstream request failed", "server_error", "", "upstream_error")
@@ -443,6 +462,8 @@ func (b *Bridge) forward(ctx context.Context, w http.ResponseWriter, r *http.Req
 			if status >= http.StatusInternalServerError {
 				selected.recordFailure(time.Now(), b.cfg.FailurePause, b.cfg.FailurePauseMax)
 			}
+			b.metrics.observeUpstream(selected.config.Name, "retried")
+			b.metrics.observeFailover()
 			continue
 		}
 		if status < http.StatusInternalServerError {
@@ -450,6 +471,7 @@ func (b *Bridge) forward(ctx context.Context, w http.ResponseWriter, r *http.Req
 		} else {
 			selected.recordFailure(time.Now(), b.cfg.FailurePause, b.cfg.FailurePauseMax)
 		}
+		b.metrics.observeUpstream(selected.config.Name, upstreamOutcome(status))
 		err = relayProviderResponse(w, upstreamResp, stream)
 		upstreamResp.Body.Close()
 		if err != nil {

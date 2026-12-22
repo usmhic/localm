@@ -14,16 +14,26 @@ tools, and web research belong to the clients.
 - `capabilities.go`: capability vocabulary, discovery cache, and connection pauses.
 - `provider.go`: provider presets and upstream URL normalization.
 - `docs.go`: embedded OpenAPI and Swagger assets.
-- `docs`: focused operator, provider, deployment, laptop, and agent guides.
-- `examples`: small curl and Python clients for a running gateway.
+- `metrics.go`: optional Prometheus metrics on their own listener (`METRICS_ADDR`).
+- `docs`: focused guides: `tutorial.md` (hands-on tour), `development.md`
+  (recipes for each kind of change), `architecture.md` (internals),
+  configuration, deployment, providers, laptop and agents.
+- `ARCHITECTURE.md`: system view, hosting tiers, scaling, supporting services.
+- `examples`: curl and Python clients, and `fake-llm` (a pretend model for
+  tests and the tutorial; no GPU needed).
+- `scripts/e2e.sh`: end-to-end check against two pretend models.
 - `docker-compose.yml` (+ `docker-compose.linux.yml`), `scripts/serve.sh`: serving a
   machine's native Ollama through LocalM, with an optional Cloudflare tunnel.
+- `deploy/server`: a GPU server (Ollama, LocalM, Caddy) with an optional
+  Prometheus and Grafana profile; `deploy/observability` holds their config.
 
-Read `docs/architecture.md` before expanding the API surface.
+Read `ARCHITECTURE.md` and `docs/architecture.md` before expanding the API
+surface or adding a service. `docs/development.md` has step-by-step recipes.
 
 ## Commands
 
 - Everything CI checks in Go: `make check` (`make help` lists the rest)
+- End to end, no GPU: `make e2e`
 - Format: `gofmt -w *.go`
 - Dependencies: `go mod download && go mod verify`
 - Test: `go test -race ./...`
@@ -52,5 +62,10 @@ Read `docs/architecture.md` before expanding the API surface.
   `.env.example`, which lists every setting.
 - Branches: `main` (released) and `dev` (integration, the default). Work on
   `feat/`, `fix/`, `docs/` or `chore/` branches and open pull requests into `dev`.
-- Images: `ghcr.io/usmhic/localm` only, tagged `latest`, `dev`, `X.Y.Z`, `X.Y`
-  and `sha-<commit>` (docs/deployment.md#container-images).
+- Images: `ghcr.io/usmhic/localm` only. Release tags publish `X.Y.Z`, `X.Y`
+  and `latest`; pushes to `main` publish `main`; every published build also
+  gets `sha-<commit>` (docs/deployment.md#container-images).
+- Metrics labels come from fixed sets or operator configuration only: never
+  keys, models, client addresses, prompts or URLs.
+- Supporting services (proxies, dashboards, brokers, stores) are optional,
+  live under `deploy/` or a Compose profile, and never change the default setup.

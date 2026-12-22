@@ -94,8 +94,9 @@ and license.
 Compose is the local integration contract. Give the project a stable `name:`,
 use named volumes, health-check dependencies, keep service names predictable,
 and make destructive volume removal an explicit command in documentation.
-Images published from `main` receive `latest`; development images receive
-`dev`; immutable SHA tags are produced for traceability.
+Release tags `vX.Y.Z` publish `X.Y.Z`, `X.Y` and `latest`; merges to `main`
+publish `main`; every published image also gets an immutable `sha-<commit>` tag.
+Pull requests and `dev` build images without publishing them.
 
 ## CI/CD
 

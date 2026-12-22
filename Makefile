@@ -1,5 +1,5 @@
 # The same checks CI runs. `make check` runs the Go checks; `make help` lists every target.
-.PHONY: help fmt fmt-check lint test build run docker compose-check check
+.PHONY: help fmt fmt-check lint test build run e2e docker compose-check check
 
 IMAGE ?= localm:local
 
@@ -24,6 +24,9 @@ build: ## Build the binary into ./localm
 run: build ## Run the binary with the settings in .env
 	set -a; [ -f .env ] && . ./.env; set +a; ./localm
 
+e2e: ## End-to-end check against two pretend models (no GPU)
+	scripts/e2e.sh
+
 docker: ## Build the production image as $(IMAGE)
 	docker build -t $(IMAGE) .
 
@@ -32,6 +35,7 @@ compose-check: ## Validate the Compose files, scripts and examples
 	docker compose --profile tunnel -f docker-compose.yml -f docker-compose.linux.yml config --no-interpolate --quiet
 	bash -n scripts/serve.sh
 	bash -n examples/curl/chat.sh
-	python3 -m py_compile examples/python/chat.py
+	python3 -m py_compile examples/python/chat.py examples/fake-llm/fake_llm.py
+	docker compose --env-file .env.example -f deploy/server/compose.yml -f deploy/server/compose.gpu.yml --profile observability config --quiet
 
 check: lint test build ## Format, vet, test and build

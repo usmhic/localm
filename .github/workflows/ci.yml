@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -29,7 +29,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: "1.26.5"
+          go-version: "1.26.12"
           cache-dependency-path: go.sum
 
       - name: Scan for secrets
@@ -58,6 +58,10 @@ jobs:
           go test -race -count=1 ./...
           go vet ./...
           go build -trimpath ./...
+
+      - name: Lint shell scripts
+        shell: bash
+        run: shellcheck --severity=warning scripts/*.sh scripts/screenshots/run.sh examples/curl/chat.sh deploy/gateway/*.sh
 
       - name: End-to-end check against pretend models
         shell: bash
@@ -104,3 +108,25 @@ jobs:
             http://127.0.0.1:18080/healthz >/dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' \
             http://127.0.0.1:18080/v1/models)" = "401"
+
+  vulnerabilities:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version: "1.26.12"
+          cache-dependency-path: go.sum
+
+      # Go's official scanner: reports only vulnerabilities in code LocalM actually calls,
+      # in its dependencies and in the Go standard library it is built with.
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

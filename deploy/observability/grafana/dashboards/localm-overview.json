@@ -92,7 +92,7 @@
             "type": "prometheus",
             "uid": "localm-prometheus"
           },
-          "expr": "sum(rate(localm_http_requests_total{code=~\"5..\"}[5m])) / clamp_min(sum(rate(localm_http_requests_total[5m])), 1e-9)"
+          "expr": "(sum(rate(localm_http_requests_total{code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(localm_http_requests_total[5m])), 1e-9)"
         }
       ]
     },
@@ -174,7 +174,7 @@
             "type": "prometheus",
             "uid": "localm-prometheus"
           },
-          "expr": "sum(localm_llm_queued)"
+          "expr": "sum(localm_llm_queued) or vector(0)"
         }
       ]
     },

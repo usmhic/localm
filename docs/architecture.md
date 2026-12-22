@@ -3,7 +3,7 @@
 This page is the inside of the LocalM binary. For the system view (the parts,
 where each runs, how to scale, which supporting services to add) read
 [ARCHITECTURE.md](../ARCHITECTURE.md). To watch each mechanism below in action,
-follow the [tutorial](tutorial.md).
+follow the [tutorial](tutorial/README.md).
 
 ## Scope
 
@@ -93,8 +93,8 @@ credentials, or model data.
 
 Run replicas behind a reverse proxy when needed. Rate limits, concurrency, and
 discovery caches are per replica. Use an edge/distributed limiter when limits
-must be global, and scale inference connections independently. The tiers and the
-order in which to scale are in [ARCHITECTURE.md](../ARCHITECTURE.md#how-it-scales-in-order).
+must be global, and scale inference connections independently. The stages and the
+order in which to scale are in [the scaling guide](scaling.md#how-it-scales-in-order).
 
 ## Metrics
 

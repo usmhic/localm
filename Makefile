@@ -1,5 +1,5 @@
 # The same checks CI runs. `make check` runs the Go checks; `make help` lists every target.
-.PHONY: help fmt fmt-check lint test build run e2e docker compose-check check
+.PHONY: help fmt fmt-check lint test build run e2e docker compose-check shellcheck vulncheck check
 
 IMAGE ?= localm:local
 
@@ -40,5 +40,11 @@ compose-check: ## Validate the Compose files, scripts and examples
 	docker compose --env-file .env.example -f deploy/gateway/compose.yml config --quiet
 	bash -n deploy/gateway/harden.sh
 	bash -n deploy/gateway/gateway.sh
+
+shellcheck: ## Lint the shell scripts (needs shellcheck)
+	shellcheck --severity=warning scripts/*.sh scripts/screenshots/run.sh examples/curl/chat.sh deploy/gateway/*.sh
+
+vulncheck: ## Known vulnerabilities in the code LocalM calls (needs network)
+	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
 check: lint test build ## Format, vet, test and build

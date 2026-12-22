@@ -2,7 +2,7 @@
 
 Everything you need to change LocalM with confidence: the loop, how to debug,
 and step-by-step recipes for the common kinds of change. New here? Do the
-[tutorial](tutorial.md) first; it takes 30 minutes and shows every mechanism
+[tutorial](tutorial/README.md) first; about an hour, and it shows every mechanism
 running.
 
 ## The loop
@@ -13,6 +13,8 @@ make check              # gofmt check, go vet, go test -race, go build
 make e2e                # scripts/e2e.sh: LocalM in front of two pretend models
 make compose-check      # Compose files, scripts and examples
 make docker             # the production image, as localm:local
+make shellcheck         # lint the shell scripts (needs shellcheck)
+make vulncheck          # govulncheck: known vulnerabilities in code LocalM calls
 ```
 
 CI runs the same commands (`.github/workflows/ci.yml`). If `make check` and
@@ -102,9 +104,17 @@ Run `make compose-check` and, for `deploy/server`, also
 `docker compose --env-file .env -f deploy/server/compose.yml --profile observability config --quiet`.
 Check that every image tag you reference exists on its registry.
 
+## Screenshots
+
+The README pictures in `docs/images/` are taken by CI from a real LocalM in front
+of pretend models. To refresh them, push a commit whose message contains
+`[screenshots]` to your branch: `.github/workflows/screenshots.yml` takes them
+and commits any that changed back to the branch. Pull before your next push.
+[scripts/screenshots/README.md](../scripts/screenshots/README.md) has the details.
+
 ## Releases
 
-Maintainers merge `dev` into `main` through a pull request, then tag `main` as
-`vX.Y.Z`. The tag publishes the `X.Y.Z`, `X.Y` and `latest` images and creates
-a GitHub release with generated notes. Move the CHANGELOG's Unreleased section
-under the new version in the release pull request.
+Changes reach `main` through pull requests. To release, a maintainer moves the
+CHANGELOG's Unreleased section under the new version in a pull request, then
+tags `main` as `vX.Y.Z`. The tag publishes the `X.Y.Z`, `X.Y` and `latest` images and creates
+a GitHub release with notes grouped by the labels in `.github/release.yml`.

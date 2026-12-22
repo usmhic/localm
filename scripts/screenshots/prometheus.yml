@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: localm
+    static_configs:
+      - targets: ["localm:9464"]

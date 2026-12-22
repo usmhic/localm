@@ -40,7 +40,7 @@ ceremonial layers.
 | Surface | Convention |
 | --- | --- |
 | Repositories | lowercase; product name; avoid separators unless readability needs one |
-| Branches | `main`, `dev`, `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>` |
+| Branches | `main` (the only long-lived branch), `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>` |
 | Commits | imperative, focused, preferably Conventional Commit style |
 | Workflows | `ci.yml` for one app; `<surface>-ci.yml` for multi-app repos; `release.yml` for tags |
 | Containers | `ghcr.io/usmhic/<repo>` or `ghcr.io/usmhic/<repo>-<surface>` |
@@ -96,7 +96,7 @@ use named volumes, health-check dependencies, keep service names predictable,
 and make destructive volume removal an explicit command in documentation.
 Release tags `vX.Y.Z` publish `X.Y.Z`, `X.Y` and `latest`; merges to `main`
 publish `main`; every published image also gets an immutable `sha-<commit>` tag.
-Pull requests and `dev` build images without publishing them.
+Pull requests build images without publishing them.
 
 ## CI/CD
 

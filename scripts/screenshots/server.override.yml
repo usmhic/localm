@@ -1,0 +1,50 @@
+# Used only by scripts/screenshots/run.sh: deploy/server with pretend models instead of
+# Ollama, a second "down" model so failover shows, a quick scrape interval and a read-only
+# anonymous Grafana for the picture.
+services:
+  ollama:
+    image: python:3.12-alpine
+    command: ["python3", "-I", "/fake/fake_llm.py"]
+    environment:
+      FAKE_LLM_HOST: 0.0.0.0
+      FAKE_LLM_PORT: "11434"
+      FAKE_LLM_NAME: gpu-box
+      FAKE_LLM_DELAY: "0.4"
+    volumes:
+      - ../../examples/fake-llm:/fake:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/health')"]
+
+  ollama-down:
+    image: python:3.12-alpine
+    command: ["python3", "-I", "/fake/fake_llm.py"]
+    environment:
+      FAKE_LLM_HOST: 0.0.0.0
+      FAKE_LLM_PORT: "11434"
+      FAKE_LLM_NAME: spare-box
+      FAKE_LLM_STATUS: "503"
+    volumes:
+      - ../../examples/fake-llm:/fake:ro
+    networks: [models]
+
+  localm:
+    environment:
+      LOCALM_CONFIG: /etc/localm/connections.yaml
+      FAILURE_PAUSE: 5s
+      FAILURE_PAUSE_MAX: 10s
+      # All screenshot traffic comes from one address: keep the per-IP limit out of the way
+      # and let the per-key limit and a burst key produce a few 429s.
+      RATE_LIMIT_PER_IP_RPM: "100000"
+      RATE_LIMIT_PER_KEY_RPM: "100"
+    volumes:
+      - ../../scripts/screenshots/connections.yaml:/etc/localm/connections.yaml:ro
+
+  prometheus:
+    volumes:
+      - ../../scripts/screenshots/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"

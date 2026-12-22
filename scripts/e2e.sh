@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end check with no GPU: two pretend models (one healthy, one "down"), LocalM in
 # front of them with failover and metrics, and the examples as clients. CI runs it, and
-# it is the last level of the tutorial (docs/tutorial.md).
+# it replays chapters 1 to 4 of the tutorial (docs/tutorial/README.md).
 #
 #   scripts/e2e.sh            build ./localm, run every check, clean up
 #   LOCALM_BIN=/path scripts/e2e.sh   test an existing binary

@@ -1,0 +1,14 @@
+# Two connections for the screenshot stack: the spare box is tried first and is down.
+connections:
+  spare-box:
+    provider: custom
+    base_url: http://ollama-down:11434/v1
+    priority: 100
+    trust: local
+    capabilities: [chat_completions, embeddings, streaming, tools]
+  gpu-box:
+    provider: custom
+    base_url: http://ollama:11434/v1
+    priority: 50
+    trust: local
+    capabilities: [chat_completions, embeddings, streaming, tools]

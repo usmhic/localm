@@ -16,13 +16,16 @@ tools, and web research belong to the clients.
 - `provider.go`: provider presets and upstream URL normalization.
 - `docs.go`: embedded OpenAPI and Swagger assets.
 - `metrics.go`: optional Prometheus metrics on their own listener (`METRICS_ADDR`).
-- `docs`: focused guides: `tutorial.md` (hands-on tour), `development.md`
+- `docs`: focused guides: `tutorial/` (hands-on tour in six chapters), `development.md`
   (recipes for each kind of change), `architecture.md` (internals),
   configuration, deployment, providers, laptop and agents.
-- `ARCHITECTURE.md`: system view, hosting tiers, scaling, supporting services.
+- `ARCHITECTURE.md`: system view (parts, stages, observability, decisions);
+  `docs/scaling.md`: hosting, rough costs, scaling order, supporting services;
+  `docs/README.md`: the documentation map.
 - `examples`: curl and Python clients, and `fake-llm` (a pretend model for
   tests and the tutorial; no GPU needed).
 - `scripts/e2e.sh`: end-to-end check against two pretend models.
+- `scripts/screenshots`: how CI takes the README pictures (`[screenshots]` in a commit message).
 - `docker-compose.yml` (+ `docker-compose.linux.yml`), `scripts/serve.sh`: serving a
   machine's native Ollama through LocalM, with an optional Cloudflare tunnel.
 - `deploy/server`: a GPU server (Ollama, LocalM, Caddy) with an optional
@@ -37,6 +40,7 @@ surface or adding a service. `docs/development.md` has step-by-step recipes.
 
 - Everything CI checks in Go: `make check` (`make help` lists the rest)
 - End to end, no GPU: `make e2e`
+- Shell scripts: `make shellcheck`; known vulnerabilities: `make vulncheck`
 - Format: `gofmt -w *.go`
 - Dependencies: `go mod download && go mod verify`
 - Test: `go test -race ./...`
@@ -63,8 +67,9 @@ surface or adding a service. `docs/development.md` has step-by-step recipes.
   `ALLOWED_MODELS`. New settings get safe defaults, a row in
   `docs/configuration.md`, and an empty, commented entry in the matching group of
   `.env.example`, which lists every setting.
-- Branches: `main` (released) and `dev` (integration, the default). Work on
-  `feat/`, `fix/`, `docs/` or `chore/` branches and open pull requests into `dev`.
+- Branches: `main` is the only long-lived branch (the default, always green).
+  Work on `feat/`, `fix/`, `docs/` or `chore/` branches and open pull requests
+  into `main`.
 - Images: `ghcr.io/usmhic/localm` only. Release tags publish `X.Y.Z`, `X.Y`
   and `latest`; pushes to `main` publish `main`; every published build also
   gets `sha-<commit>` (docs/deployment.md#container-images).
@@ -72,3 +77,10 @@ surface or adding a service. `docs/development.md` has step-by-step recipes.
   keys, models, client addresses, prompts or URLs.
 - Supporting services (proxies, dashboards, brokers, stores) are optional,
   live under `deploy/` or a Compose profile, and never change the default setup.
+
+## Before you finish
+
+- `make check` and `make e2e` pass (`make compose-check` too if you touched Compose or scripts).
+- Docs, `.env.example` and the embedded OpenAPI in `docs.go` match what you changed.
+- The CHANGELOG's Unreleased section says what a user would notice.
+- Never commit `.env`, keys, real prompts or model output, not even in tests.

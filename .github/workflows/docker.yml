@@ -1,7 +1,7 @@
 name: Docker images
 
 # Publishes ghcr.io/usmhic/localm after a merge to main or a release tag.
-# Pull requests and dev build and smoke-test the image in ci.yml and publish nothing.
+# Pull requests build and smoke-test the image in ci.yml and publish nothing.
 #   tag vX.Y.Z -> X.Y.Z, X.Y, latest, sha-<7>   (linux/amd64 + linux/arm64)
 #   push main  -> main, sha-<7>                  (linux/amd64)
 on:

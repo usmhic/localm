@@ -1,0 +1,18 @@
+# Sections for the notes GitHub generates when a vX.Y.Z tag creates a release
+# (release.yml runs `gh release create --generate-notes`).
+changelog:
+  exclude:
+    authors: [github-actions]
+  categories:
+    - title: Breaking changes
+      labels: [breaking]
+    - title: Features
+      labels: [enhancement, feature]
+    - title: Fixes
+      labels: [bug, fix]
+    - title: Documentation
+      labels: [documentation, docs]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other changes
+      labels: ["*"]

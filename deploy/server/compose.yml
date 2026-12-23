@@ -14,7 +14,7 @@ name: localm-server
 
 services:
   ollama:
-    image: ollama/ollama:0.40.0
+    image: ollama/ollama:0.40.24
     restart: unless-stopped
     environment:
       OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-4}
@@ -80,7 +80,7 @@ services:
     networks: [edge]
 
   prometheus:
-    image: prom/prometheus:v3.14.0
+    image: prom/prometheus:v3.17.0
     profiles: [observability]
     restart: unless-stopped
     command:
@@ -92,7 +92,7 @@ services:
     networks: [metrics]
 
   grafana:
-    image: grafana/grafana:12.4.2
+    image: grafana/grafana:13.4.0
     profiles: [observability]
     restart: unless-stopped
     depends_on: [prometheus]

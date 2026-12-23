@@ -41,7 +41,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   tunnel:
-    image: cloudflare/cloudflared:2026.10.7
+    image: cloudflare/cloudflared:2026.12.2
     profiles: [tunnel]
     restart: unless-stopped
     depends_on: [bridge]

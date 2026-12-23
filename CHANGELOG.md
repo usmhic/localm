@@ -6,6 +6,12 @@ All notable changes to localm are documented here. The format follows
 
 ## [Unreleased]
 
+### Dependencies
+
+- Go 1.27.5 (toolchain, Docker build stage and CI), Grafana 13.4.0, Prometheus
+  v3.17.0, Ollama 0.40.24 (`deploy/server`), cloudflared 2026.12.2, and the
+  latest pinned versions of the setup-go, Buildx, build-push and login actions.
+
 ### Security
 
 - Built with Go 1.26.12 (was 1.26.5). govulncheck, now in CI, found 19

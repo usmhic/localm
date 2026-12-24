@@ -48,3 +48,9 @@ coverage*
 .vscode/
 .DS_Store
 __pycache__/
+
+# Project website (docs/site)
+docs/site/node_modules/
+docs/site/dist/
+# Copied from docs/images by theme.mjs
+docs/site/shots/

@@ -13,6 +13,7 @@ Start with the page for what you want to do.
 | Use it from an agent with tools | [Agents and tool calling](agents.md) |
 | Understand the code | [Internals](architecture.md), then [ARCHITECTURE.md](../ARCHITECTURE.md) for the system view |
 | Change the code | [Development guide](development.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) |
+| Change the website | [docs/site](site/README.md) |
 | See example clients | [examples/](../examples/README.md) |
 
 Every page is plain Markdown and every command in it is meant to be copied. If one

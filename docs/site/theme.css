@@ -1,0 +1,34 @@
+/* LocalM: a petrol faceplate, a yellow cable, and letters made of lights. */
+:root {
+  --bg: #ffffff;
+  --soft: #e2f0ec;
+  --ink: #0b2422;
+  --muted: #48635f;
+  --line: #bfd6d0;
+  --brand: #0c3f39;
+  --deep: #072a26;
+  --accent: #ffd21f;
+  --on-accent: #1f1900;
+  --on-brand-soft: #c0ded7;
+  --link: #0d6a5d;
+  --focus: #1a9a88;
+  --font: 'Atkinson Hyperlegible Next Variable', 'Noto Kufi Arabic Variable', system-ui, sans-serif;
+  --display:
+    'Atkinson Hyperlegible Next Variable', 'Noto Kufi Arabic Variable', system-ui, sans-serif;
+  --lights: 'Doto Variable', 'Noto Kufi Arabic Variable', monospace;
+  --heavy: 700;
+  --tight: -0.03em;
+  --card: 10px;
+  --round: 10px;
+  --bullet: inset(0);
+}
+h1,
+.facts dd {
+  font-family: var(--lights);
+  font-weight: 900;
+  font-variation-settings: 'ROND' 100;
+}
+[lang='ar'] h1 {
+  font-family: var(--display);
+  font-weight: 700;
+}

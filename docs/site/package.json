@@ -1,0 +1,27 @@
+{
+  "name": "docs-site",
+  "private": true,
+  "description": "The project website published to GitHub Pages: business pitch, technical pages and guides.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node build.mjs && node check.mjs",
+    "share": "node share.mjs",
+    "dev": "node build.mjs --serve",
+    "screenshots": "node screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/doto": "^5.3.1",
+    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
+    "highlight.js": "^11.13.0",
+    "marked": "^16.4.2",
+    "mermaid": "^13.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

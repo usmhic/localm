@@ -6,6 +6,12 @@ All notable changes to localm are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A project website, <https://usmhic.github.io/localm/>: a pitch in English,
+  French, Arabic and Spanish with a gateway to try, technical pages, every guide
+  and the API reference. It lives in `docs/site`; `pages.yml` publishes it.
+
 ### Dependencies
 
 - Go 1.27.5 (toolchain, Docker build stage and CI), Grafana 13.4.0, Prometheus

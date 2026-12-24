@@ -7,6 +7,11 @@ client one secure API, with one kind of key, in front of local, self-hosted and
 explicitly allowed remote LLM servers. Run it next to Ollama on the machine with
 the GPU, and your agents and apps can use those models from anywhere.
 
+**[Website](https://usmhic.github.io/localm/)** ·
+[How it's built](https://usmhic.github.io/localm/tech/) ·
+[Guides](https://usmhic.github.io/localm/docs/) ·
+[Hands-on tour](docs/tutorial/README.md)
+
 [![CI](https://github.com/usmhic/localm/actions/workflows/ci.yml/badge.svg)](https://github.com/usmhic/localm/actions/workflows/ci.yml)
 [![Docker images](https://github.com/usmhic/localm/actions/workflows/docker.yml/badge.svg)](https://github.com/usmhic/localm/actions/workflows/docker.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -211,6 +216,7 @@ localm.example.yaml   example named-connections file
 examples/             clients (curl, Python) and fake-llm, a pretend model for tests and learning
 docs/                 guides (map: docs/README.md); docs/tutorial/ is the hands-on tour
 docs/images/          the pictures in this README
+docs/site/            the project website, published to GitHub Pages
 ARCHITECTURE.md       the system view: parts, stages, observability, decisions
 AGENTS.md, CLAUDE.md  guidance for coding agents
 ```

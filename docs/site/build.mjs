@@ -12,7 +12,7 @@ import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import site from './site.mjs';
 import * as pages from './pages.mjs';
-import { languages, ui, words } from './ui.mjs';
+import { allLanguages, languages, ui, words } from './ui.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -181,6 +181,15 @@ export async function build() {
   for (const { code, dir } of languages) {
     const context = { ...shared, code, dir, path: '', t: ui[code], c: content[code] };
     await write(code, pages.pitch(context), context);
+  }
+
+  // A language the pitch doesn't have, or no longer has, leads to the default one.
+  for (const { code } of allLanguages.filter((language) => !languages.includes(language))) {
+    await mkdir(join(dist, code), { recursive: true });
+    await writeFile(
+      join(dist, code, 'index.html'),
+      pages.moved(`../${site.defaultLang}/`, `${siteUrl}/${site.defaultLang}/`),
+    );
   }
 
   const english = {

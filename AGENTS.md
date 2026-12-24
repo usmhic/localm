@@ -22,8 +22,8 @@ tools, and web research belong to the clients.
 - `ARCHITECTURE.md`: system view (parts, stages, observability, decisions);
   `docs/scaling.md`: hosting, rough costs, scaling order, supporting services;
   `docs/README.md`: the documentation map.
-- `docs/site`: the project website on GitHub Pages (a pitch in four languages, technical pages in
-  English; see its README). Update its texts in `content/` when a feature they describe changes.
+- `docs/site`: the project website on GitHub Pages (a pitch and technical pages, in English only;
+  see its README). Update its texts in `content/` when a feature they describe changes.
 - `examples`: curl and Python clients, and `fake-llm` (a pretend model for
   tests and the tutorial; no GPU needed).
 - `scripts/e2e.sh`: end-to-end check against two pretend models.

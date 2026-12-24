@@ -6,10 +6,6 @@
 .page-pitch h3 {
   font: 700 clamp(1.4rem, 2vw, 1.8rem) / 1.2 var(--display);
 }
-[dir='rtl'] .page-pitch h2,
-[dir='rtl'] .page-pitch h3 {
-  line-height: 1.45;
-}
 
 .intro {
   background: var(--brand);
@@ -40,11 +36,6 @@
   font-size: clamp(3rem, 7.4vw, 7rem);
   line-height: 0.92;
   letter-spacing: -0.05em;
-}
-[dir='rtl'] .intro h1 {
-  font-size: clamp(2.5rem, 5.6vw, 5.2rem);
-  line-height: 1.35;
-  letter-spacing: 0;
 }
 
 /* The gateway to try */
@@ -129,9 +120,6 @@
 .machine div span {
   color: var(--muted);
 }
-[dir='rtl'] .machine div span {
-  text-align: right;
-}
 .led {
   width: 16px;
   height: 16px;
@@ -183,9 +171,6 @@
 .machine + .machine .cable {
   top: auto;
   bottom: 50%;
-}
-[dir='rtl'] .cable {
-  scale: -1 1;
 }
 .cable path {
   fill: none;
@@ -277,9 +262,6 @@
   stroke: #e9b800;
   stroke-width: 5.5;
 }
-[dir='rtl'] .setup li > svg {
-  scale: -1 1;
-}
 .setup li p {
   margin-top: 8px;
 }
@@ -300,9 +282,6 @@
   padding-top: 18px;
   border-top: 9px solid #e9b800;
   font: 700 1.5rem/1.2 var(--display);
-}
-[dir='rtl'] .guards dt {
-  line-height: 1.5;
 }
 .guards dd {
   margin: 10px 0 0;
@@ -578,9 +557,6 @@
 }
 .share .intro h1 {
   font-size: 4.6rem;
-}
-.share[dir='rtl'] .intro h1 {
-  font-size: 3.7rem;
 }
 .share .intro .intro-text > div,
 .share .log {

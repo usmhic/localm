@@ -8,9 +8,8 @@ All notable changes to localm are documented here. The format follows
 
 ### Added
 
-- A project website, <https://usmhic.github.io/localm/>: a pitch in English,
-  French, Arabic and Spanish with a gateway to try, technical pages, every guide
-  and the API reference. It lives in `docs/site`; `pages.yml` publishes it.
+- A project website, <https://usmhic.github.io/localm/>: a pitch with a
+  gateway to try, technical pages, every guide and the API reference. It lives in `docs/site`; `pages.yml` publishes it.
 
 ### Dependencies
 

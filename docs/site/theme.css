@@ -12,10 +12,9 @@
   --on-brand-soft: #c0ded7;
   --link: #0d6a5d;
   --focus: #1a9a88;
-  --font: 'Atkinson Hyperlegible Next Variable', 'Noto Kufi Arabic Variable', system-ui, sans-serif;
-  --display:
-    'Atkinson Hyperlegible Next Variable', 'Noto Kufi Arabic Variable', system-ui, sans-serif;
-  --lights: 'Doto Variable', 'Noto Kufi Arabic Variable', monospace;
+  --font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --display: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --lights: 'Doto Variable', monospace;
   --heavy: 700;
   --tight: -0.03em;
   --card: 10px;
@@ -27,8 +26,4 @@ h1,
   font-family: var(--lights);
   font-weight: 900;
   font-variation-settings: 'ROND' 100;
-}
-[lang='ar'] h1 {
-  font-family: var(--display);
-  font-weight: 700;
 }

@@ -3,6 +3,7 @@ export default {
   repo: 'usmhic/localm',
   license: 'MIT',
   defaultLang: 'en',
+  languages: ['en'],
   themeColor: '#0c3f39',
   logo: {
     main: 'docs/site/brand/logo.svg',
@@ -14,7 +15,6 @@ export default {
   fonts: [
     '@fontsource-variable/doto/full.css',
     '@fontsource-variable/atkinson-hyperlegible-next/index.css',
-    '@fontsource-variable/noto-kufi-arabic/index.css',
   ],
   // The contract is a text inside the Go file that serves it.
   openapi: 'docs.go',

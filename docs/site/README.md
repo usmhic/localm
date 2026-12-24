@@ -2,10 +2,9 @@
 
 The site published to GitHub Pages, in two parts:
 
-- **The pitch**, at `/fr/`, `/en/`, `/ar/` and `/es/`: what the project is for, who it serves, how it
-  can earn and what comes next. This is the page to share; the root address sends each visitor to
-  their language.
-- **The technical pages**, in English only and linked from the end of the pitch: `/tech/`,
+- **The pitch**, at `/en/`: what the project is for, who it serves, how it can earn and what comes
+  next. The root address leads to it.
+- **The technical pages**, linked from the end of the pitch: `/tech/`,
   `/contribute/`, `/ai/` (getting started with an AI coding assistant), `/docs/` (every guide of this
   repository) and the API reference.
 
@@ -14,7 +13,7 @@ It is static HTML made by a small Node script, with no framework.
 ```sh
 npm ci
 npm run dev      # http://localhost:4321, rebuilds when a file changes
-npm run build    # writes dist/ and checks every link, picture and translation
+npm run build    # writes dist/ and checks every link and picture
 ```
 
 `.github/workflows/pages.yml` builds it on each pull request that touches the documentation, and
@@ -22,21 +21,21 @@ publishes it when the change reaches `main`.
 
 ## What to change where
 
-| To change                                | Edit                                              |
-| ---------------------------------------- | ------------------------------------------------- |
-| A guide                                  | The Markdown file in `docs/`, as usual            |
-| Words of the pitch                       | `content/fr.mjs`, `en.mjs`, `ar.mjs` and `es.mjs` |
-| Words of the technical pages             | `content/tech.mjs`                                |
-| Layout of the pitch                      | `pitch.mjs`, `pitch.css`                          |
-| Guides in the menu, commands, tech names | `site.mjs`                                        |
-| API reference                            | The OpenAPI file named in `site.mjs`, if any      |
-| Contact link, sources of the figures     | `site.mjs`                                        |
-| Colours, typefaces, opening animation    | `theme.css`, `theme.mjs`, `theme.js`              |
-| Screenshots                              | `shots.mjs`, then `npm run screenshots`           |
-| Pictures of shared links                 | `npm run build && npm run share`                  |
-| The address                              | See below                                         |
+| To change                                | Edit                                         |
+| ---------------------------------------- | -------------------------------------------- |
+| A guide                                  | The Markdown file in `docs/`, as usual       |
+| Words of the pitch                       | `content/en.mjs`                             |
+| Words of the technical pages             | `content/tech.mjs`                           |
+| Layout of the pitch                      | `pitch.mjs`, `pitch.css`                     |
+| Guides in the menu, commands, tech names | `site.mjs`                                   |
+| API reference                            | The OpenAPI file named in `site.mjs`, if any |
+| Contact link, sources of the figures     | `site.mjs`                                   |
+| Colours, typefaces, opening animation    | `theme.css`, `theme.mjs`, `theme.js`         |
+| Screenshots                              | `shots.mjs`, then `npm run screenshots`      |
+| Pictures of shared links                 | `npm run build && npm run share`             |
+| The address                              | See below                                    |
 
-The build fails when a language lacks a text of the pitch that another one has. Every figure of the
+The site is in English only: `languages` in `site.mjs` lists what the pitch offers. Every figure of the
 market section names its source: update both together.
 
 The other files (`build.mjs`, `check.mjs`, `pages.mjs`, `parts.mjs`, `ui.mjs`, `base.css`, `base.js`,
@@ -44,7 +43,7 @@ The other files (`build.mjs`, `check.mjs`, `pages.mjs`, `parts.mjs`, `ui.mjs`, `
 
 ## Screenshots
 
-They are taken from the running app with its demo data, in the four languages. Start the app as
+They are taken from the running app with its demo data, once per language. Start the app as
 `shots.mjs` says, then:
 
 ```sh

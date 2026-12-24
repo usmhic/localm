@@ -17,14 +17,19 @@ export function layout({ site, github, siteUrl, code, dir, path, page, languages
   const link = (id, label) =>
     `<a href="{root}/${id}/"${section === id ? ' aria-current="page"' : ''}>${label}</a>`;
   // The pitch exists in every language. The technical pages are in English, at one address.
-  const alternates = isPitch
-    ? `${languages.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${siteUrl}/${l.code}/">`).join('\n')}
+  const alternates =
+    isPitch && languages.length > 1
+      ? `${languages.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${siteUrl}/${l.code}/">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${siteUrl}/">\n`
-    : '';
+      : '';
   const menu = isPitch
     ? `<a href="#how">${t.how}</a><a href="#who">${t.who}</a><a href="#model">${t.model}</a>
-<details class="langs"><summary aria-label="${t.language}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>${languages.find((l) => l.code === code).name}</summary>
-<div>${languages.map((l) => `<a href="{root}/${l.code}/" lang="${l.code}" hreflang="${l.code}" data-lang="${l.code}"${l.code === code ? ' aria-current="true"' : ''}>${l.name}</a>`).join('')}</div></details>
+${
+  languages.length > 1
+    ? `<details class="langs"><summary aria-label="${t.language}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>${languages.find((l) => l.code === code).name}</summary>
+<div>${languages.map((l) => `<a href="{root}/${l.code}/" lang="${l.code}" hreflang="${l.code}" data-lang="${l.code}"${l.code === code ? ' aria-current="true"' : ''}>${l.name}</a>`).join('')}</div></details>`
+    : ''
+}
 <a class="button small" href="${site.contact}">${t.contact}</a>`
     : `${link('tech', t.tech)}${link('docs', t.docs)}${link('contribute', t.contribute)}${link('ai', t.ai)}<a href="${github}">GitHub</a>
 <a class="button small" href="{root}/">${t.toPitch}</a>`;

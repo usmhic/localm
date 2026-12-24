@@ -1,11 +1,17 @@
 // The site's own words. The pitch's are in every language; the technical pages' are in English.
 // The products' words are in content/.
-export const languages = [
+import site from './site.mjs';
+
+export const allLanguages = [
   { code: 'fr', name: 'Français', dir: 'ltr' },
   { code: 'en', name: 'English', dir: 'ltr' },
   { code: 'ar', name: 'العربية', dir: 'rtl' },
   { code: 'es', name: 'Español', dir: 'ltr' },
 ];
+/** The languages of the pitch: all of them, unless site.mjs names some. */
+export const languages = allLanguages.filter(
+  ({ code }) => !site.languages || site.languages.includes(code),
+);
 
 export const ui = {
   fr: {

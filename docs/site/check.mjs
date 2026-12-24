@@ -60,5 +60,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.info(
-  `Checked ${files.length} pages: every link works, and the pitch is complete in ${languages.length} languages.`,
+  `Checked ${files.length} pages: every link works, and the pitch is complete (${languages.map((l) => l.code).join(', ')}).`,
 );

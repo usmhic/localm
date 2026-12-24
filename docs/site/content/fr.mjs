@@ -14,8 +14,8 @@ export default {
   panel: {
     label: 'Une passerelle à essayer',
     title: 'Essayez la porte. Puis éteignez une machine.',
-    ask: 'Demander avec une bonne clé',
-    wrong: 'Demander avec une mauvaise clé',
+    ask: 'Avec une bonne clé',
+    wrong: 'Avec une mauvaise clé',
     machines: ['Serveur du bureau', 'Portable'],
     says: {
       ready: 'Prêt.',

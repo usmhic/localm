@@ -61,8 +61,10 @@ const openAPISpec = `{
   "info": {
     "title": "localm API",
     "version": "1.2.0",
-    "description": "A secure OpenAI-compatible gateway for local, self-hosted, and explicitly configured remote LLM providers. Unknown compatible request and successful response fields pass through."
+    "description": "A secure OpenAI-compatible gateway for local, self-hosted, and explicitly configured remote LLM providers. Unknown compatible request and successful response fields pass through.",
+    "license": {"name": "AGPL-3.0-or-later", "url": "https://github.com/usmhic/localm/blob/main/LICENSE"}
   },
+  "externalDocs": {"description": "Source code and guides", "url": "https://github.com/usmhic/localm"},
   "servers": [{"url": "/", "description": "Current server"}],
   "paths": {
     "/healthz": {"get": {"summary": "Process liveness", "responses": {"200": {"description": "Running"}}}},

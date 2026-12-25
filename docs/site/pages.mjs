@@ -74,7 +74,7 @@ ${page.html}
 <div class="wrap">
 <div class="foot-brand"><img src="{assets}/logo/${logoDark}" alt="${escape(c.name)}" height="48" loading="lazy"><p>${c.meta.tagline}</p></div>
 <nav aria-label="${t.developers}"><strong>${t.developers}</strong>${links}</nav>
-<p class="fine">© ${new Date().getFullYear()} ${c.name}. ${t.copyright} <a href="${github}/blob/main/LICENSE">${site.license}</a></p>
+<p class="fine">© ${new Date().getFullYear()} ${c.name}. ${t.copyright} <a href="${github}/blob/main/LICENSE">${site.license}</a> · <a href="${github}/blob/main/LICENSING.md">${t.commercial}</a></p>
 </div>
 </footer>
 </body>

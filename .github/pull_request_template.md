@@ -16,3 +16,4 @@
 - [ ] I did not include credentials, private prompts, or sensitive output.
 - [ ] I reviewed changed fixtures, logs, screenshots, and configuration for private data.
 - [ ] I noted any compatibility or deployment impact.
+- [ ] I accept the [contributor agreement](../CLA.md)

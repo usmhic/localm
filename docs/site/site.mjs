@@ -1,7 +1,7 @@
 // What this site shows that isn't words or colours: the project, its guides and its code.
 export default {
   repo: 'usmhic/localm',
-  license: 'MIT',
+  license: 'AGPL-3.0-or-later',
   defaultLang: 'en',
   languages: ['en'],
   themeColor: '#0c3f39',

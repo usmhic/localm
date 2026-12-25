@@ -22,8 +22,8 @@ Every public repository includes:
 
 - `README.md` as the entry point;
 - `ARCHITECTURE.md` for boundaries and important decisions;
-- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and an MIT
-  `LICENSE`;
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, a `LICENSE`,
+  and `LICENSING.md` with `CLA.md` when a commercial licence is offered;
 - `CHANGELOG.md` for versioned products;
 - `AGENTS.md` with repository-specific guidance;
 - `.editorconfig`, `.gitignore`, and a safe `.env.example` when configuration

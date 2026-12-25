@@ -123,7 +123,7 @@ export default {
   },
   model: {
     title: 'How it can earn',
-    text: 'LocalM is free and stays open source. These are ideas to test, and none of them is on sale yet.',
+    text: 'LocalM is free and stays open source. Companies that need to keep their changes private can buy a commercial licence. The rest are ideas to test, and none of them is on sale yet.',
     items: [
       [
         'Set-up and support',

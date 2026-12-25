@@ -2,7 +2,7 @@
 
 **Secure gateway for local LLM runtimes.**
 
-LocalM is a small, open-source (MIT) gateway that gives any OpenAI-compatible
+LocalM is a small, open-source (AGPL) gateway that gives any OpenAI-compatible
 client one secure API, with one kind of key, in front of local, self-hosted and
 explicitly allowed remote LLM servers. Run it next to Ollama on the machine with
 the GPU, and your agents and apps can use those models from anywhere.
@@ -14,7 +14,7 @@ the GPU, and your agents and apps can use those models from anywhere.
 
 [![CI](https://github.com/usmhic/localm/actions/workflows/ci.yml/badge.svg)](https://github.com/usmhic/localm/actions/workflows/ci.yml)
 [![Docker images](https://github.com/usmhic/localm/actions/workflows/docker.yml/badge.svg)](https://github.com/usmhic/localm/actions/workflows/docker.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-yellow.svg)](LICENSE)
 
 ![LocalM connects compatible LLM providers to one guarded client API](docs/images/overview.png)
 
@@ -263,5 +263,7 @@ Contributions are welcome when they keep LocalM small and gateway-focused: read
 [SECURITY.md](SECURITY.md); never put real keys, prompts or `.env` contents in
 issues.
 
-LocalM is available under the [MIT License](LICENSE) and maintained by
-[usmhic](https://github.com/usmhic).
+LocalM is free software under the [GNU Affero General Public License v3.0 or later](LICENSE), for
+businesses too. To keep your changes private or build it into a closed product, you need a
+[commercial licence](LICENSING.md).
+Apps that only call its API are not affected.

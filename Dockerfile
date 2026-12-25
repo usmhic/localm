@@ -22,7 +22,7 @@ LABEL org.opencontainers.image.title="localm" \
       org.opencontainers.image.description="Secure OpenAI-compatible gateway for local, self-hosted, and remote LLM providers" \
       org.opencontainers.image.source="https://github.com/usmhic/localm" \
       org.opencontainers.image.authors="usmhic" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 
 WORKDIR /
 COPY --from=build /out/localm /localm

@@ -54,6 +54,8 @@ surface or adding a service. `docs/development.md` has step-by-step recipes.
 
 ## Guardrails
 
+- Never add a dependency whose licence conflicts with the AGPL or with selling a commercial licence. MIT, BSD,
+  ISC, Apache-2.0, MPL-2.0 and LGPL are fine; GPL, AGPL and non-commercial ones are not.
 - Preserve OpenAI-compatible request and response fields, including unknown extensions.
 - Never log API keys, private prompts, tool arguments, or model output.
 - Never log client IPs, upstream URLs, authorization headers, raw upstream

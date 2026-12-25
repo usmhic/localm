@@ -33,6 +33,9 @@ All notable changes to localm are documented here. The format follows
 
 ### Changed
 
+- LocalM is now licensed under the AGPL-3.0-or-later instead of MIT, with a paid commercial licence for
+  those who need to keep their changes private. Copies already obtained under MIT stay under MIT. See
+  [LICENSING.md](LICENSING.md). Contributors accept a short [agreement](CLA.md).
 - `main` is now the only long-lived branch: CI runs on pushes to `main`,
   Dependabot targets `main`, and pull requests go straight into `main`.
 - `gateway.sh init` writes limits for an agent as the main client: 120
